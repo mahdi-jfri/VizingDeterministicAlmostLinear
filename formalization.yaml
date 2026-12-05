@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): https://github.com/mathlib-initiative/formalization.yaml
+
+version: "v0.4"
+
+project:
+  name: "Vizing's theorem in deterministic almost-linear time"
+  description: >-
+    A Lean 4 proof of Theorem 1.1 of Assadi, Behnezhad, Bhattacharya, Costa, Solomon and Zhang:
+    there is a deterministic algorithm that, given a simple graph on n vertices and m edges with
+    maximum degree Delta, finds a (Delta+1)-edge coloring in m * 2^(O(sqrt(log Delta))) * log n
+    time. The algorithm is one program for the word RAM, with no random bits and no recursion,
+    and the proof shows that on every input it halts with a correct coloring within the time
+    bound and in space O(n+m). Every cited result that the proof uses is proved, in this library
+    or in the formalization of the earlier paper of the same authors, which it imports.
+  authors: ["Mahdi JafariRaviz"]
+  responsible_maintainers: ["Mahdi JafariRaviz"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Vizing's Theorem in Deterministic Almost-Linear Time"
+    authors: ["Sepehr Assadi", "Soheil Behnezhad", "Sayan Bhattacharya", "Martín Costa",
+              "Shay Solomon", "Tianyi Zhang"]
+    id: "arXiv:2510.12619v2"
+    type: "paper"
+    location: "Theorem 1.1"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Vizing's Theorem in Near-Linear Time"
+    authors: ["Sepehr Assadi", "Soheil Behnezhad", "Sayan Bhattacharya", "Martín Costa",
+              "Shay Solomon", "Tianyi Zhang"]
+    id: "arXiv:2410.05240v3"
+    type: "paper"
+    location: "Lemma 5.4 (Lemma 3.4 of the main source)"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      The main source cites Lemma 5.4 of this paper for its own u-fans, whose two leaves may have
+      different colors after a flip. The library proves it for these u-fans
+      (VizingDet.lemma_3_4). The other results of this paper that the proof uses (Lemma 6.2,
+      which is Lemma 3.3 of the main source, the activation of u-fans of Algorithm 8, the data
+      structures of Section 9 and the Euler partition) are proved in its formalization, listed
+      under related_formalizations.
+
+related_formalizations:
+  - id: "https://github.com/mahdi-jfri/WordRam"
+    relationship: "builds-on"
+    note: >-
+      The machine model of the statement (WordRAM/Model.lean and WordRAM/Space.lean), and the
+      program logic, contracts, linking, dictionary oracle and compilation of recursion that the
+      proofs use.
+  - id: "https://github.com/mahdi-jfri/VizingNearLinear"
+    relationship: "builds-on"
+    note: >-
+      The formalization of the earlier paper (arXiv:2410.05240v3). The statement uses its
+      definitions of graphs, their encoding and edge colorings (Vizing/Statement/Graph.lean). The
+      proofs use its alternating paths, Construct-U-Fans (Lemma 3.3 of the main source), the
+      data structures of its Section 9 over a dictionary oracle, the activation of u-fans and the
+      Euler partition.
+
+classification:
+  arxiv: ["cs.DS"]
+  msc2020: ["68W40", "05C15", "05C85"]
+
+status:
+  scope: >-
+    Theorem 1.1. Not the results of Section 2 (the technical overview, with a warm-up on
+    bipartite graphs), which the proof of Theorem 1.1 does not use.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "VizingDet.theorem_1_1"
+      file: "VizingDet/Comparator/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: >-
+    AI agents wrote all of the Lean code, under the direction of the author. This includes the
+    statement (VizingDet/Statement/Main.lean) and the machine model (WordRAM/Model.lean and
+    WordRAM/Space.lean). AI agents also wrote the list of corrections and the corrected copy of
+    the paper.
+
+fidelity:
+  divergences: >-
+    The paper does not fix a machine model. The statement fixes one: the word RAM of the package
+    WordRAM, with words of Theta(log N) bits, where N is the input length plus its largest number.
+    "Deterministic" is read as one program with no rand statement. Time O(f) is read as K*(f+1)
+    steps, with floors on the logarithms and the square root, which change only the constants.
+    The statement adds a space bound O(n+m) for the whole run, which the paper states for its data
+    structures only. The time bound is the first form in Theorem 1.1, m * 2^(O(sqrt(log Delta)))
+    * log n, which is the bound that the proof gives. The proofs correct the paper in 12 places,
+    listed in corrections/paper.md: 2 results that are false as written, 5 steps of algorithms
+    that fail as written, 3 steps of proofs that do not follow as written, and 2 steps that fail in
+    a trivial case. None of them changes the theorem.
+    paper/vizing-deterministic-almost-linear-corrected.pdf is a copy of the paper with each
+    correction made in place.
+
+review:
+  status: "self-assessed"
+  reviewers: ["Mahdi JafariRaviz"]
+  notes: >-
+    The author checked by hand that the statement and the machine model match Theorem 1.1 of the
+    paper, with the differences listed under fidelity. These are the four files that
+    VizingDet/Comparator/Challenge.lean repeats: WordRAM/Model.lean, WordRAM/Space.lean,
+    Vizing/Statement/Graph.lean and VizingDet/Statement/Main.lean. The proofs were not read by
+    hand. Lean's kernel checks every proof, so the trust in the result rests on the statement, not
+    on how the proofs were written. No other person has reviewed the formalization.
+
+alignment:
+  namespace: "VizingDet"
+  statements:
+    - source: "Theorem 1.1"
+      lean: "VizingDet.theorem_1_1"
+      module: "VizingDet/Comparator/Solution.lean"
+      status: "proved"

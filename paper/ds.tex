@@ -1,0 +1,69 @@
+\section{Implementation and Data Structures}\label{sec:data structs}
+
+In this section, we describe the key data structures that we use to implement an edge coloring $\chi$ and a separable collection $\U$, allowing us to efficiently implement the operations performed by our algorithms.
+Our data structures are almost identical to the data structures used by \cite{ABBC2025}, with the modification that we use balanced binary trees instead of hashmaps to make our data structures deterministic.
+
+We begin by describing the data structures and then show how they can be used to efficiently implement the queries described in \Cref{sec:data struc overview}.
+
+\medskip
+\noindent \textbf{Preprocessing the Graph:} We can assume that, whenever we deal with a graph $G = (V,E)$ with $n$ vertices and $m$ edges, we have that $V = \{1,\dots, n\}$, i.e.~the vertices are the integers from $1$ to $n$. We can achieve this by having an initial preprocessing phase where we sort the vertices in our graph $G$ into a list $u_1 ,\dots,u_n$ and replace each occurrence of $u_i$ with $i$. This can easily be done in time $O(m \log n)$. Since the running time of our final algorithm (\Cref{thm:main:1}) is $\Omega(m \log n)$, the overhead of this preprocessing is negligible.
+
+\medskip
+\noindent \textbf{Implementing an Edge Coloring:}
+Let $G = (V, E)$ be a graph of maximum degree $\Delta$ and let $C$ be a set of $\mu$ colors. For each $u \in V$, we let $N(u)$ denote the edges in $E$ incident on $u$.
+Let $C = \{c_1,\dots c_\mu\}$ such that $c_1 \leq \dots \leq c_\mu$ (recall that the colors used by our algorithm are always integers). Then we define $C[j] := \{c_{j'} \mid c_{j'} \leq j\}$.
+We implement an edge coloring $\chi : E \longrightarrow C$ of $G$ using the following, for each $u \in V$:
+\begin{itemize}
+    \item The map $\phi_u : N(u) \longrightarrow C$ where $\phi_u(e) := \chi(e)$ for all $e \in N(u)$.
+    \item The map $\phi_u' : C \longrightarrow N(u)$ where $\phi_u'(c) := \{e \in N(u) \mid \chi(e) = c\}$.
+    % \item The set $\chi^{-1}(c) := \{e \in E \mid \chi(e) = c\}$, for all $c \in \mathcal C$.
+    \item The set $\miss_\chi(u) \cap C[\deg_G(u) + 1]$.\footnote{We take this intersection with $C[\deg_G(u)+1]$ instead of maintaining $\miss_\chi(u)$ directly to ensure that the space complexity and initialization time of the data structures are $\tilde O(m)$ and not $\Omega(\Delta n)$.}
+\end{itemize}
+We implement all of the maps and sets using balanced binary trees, allowing us to perform membership queries, insertions and deletions in $O(\log \mu)$ time, since each of these maps and sets have size at most $\mu$. Furthermore, we store an array of pointers to these binary trees for each $u \in V$, allowing us to retrieve any of these trees in $O(1)$ given the corresponding vertex $u$.
+
+The map $\phi'$ allows us to check if a color $c \in C$ is available at a vertex $u \in V$ in $O(\log \mu)$ time, and if it is not, to find the edge $e \in N(u)$ with $\chi(e) = c$.
+% The sets $\{\chi^{-1}(c)\}_{c \in \mathcal C}$ allow us to easily return all edges with a specific color (including $\bot$). Furthermore, we can determine which color classes are the least common in $O(1)$ time.\footnote{For example, we can then maintain a list of colors $c \in \mathcal C$ sorted by the values of $|\chi^{-1}(c)|$.} 
+Each time an edge $e$ changes color under $\chi$, we can easily update all of these data structures in $O(\log \mu)$ time. Furthermore, given $O(\log \mu)$ time query access to an edge coloring $\chi$, we can initialize these data structures in $O(m \log \mu)$ time.
+We note that $\chi$ is a proper edge coloring if and only if $|\phi'_u(c)| \leq 1$ for all $u \in V$ and $c \in C$.
+
+Since the binary trees used to implement the maps $\phi_u$ stores $m$ elements, it follows that it can be implemented with $O(m)$ space. Similarly, the maps $\phi_u'$ store $2m$ elements in total (if $\{e \in N(u) \mid \chi(e) = c\} = \emptyset$, then we do not store anything for $\phi'_u(c)$) and thus can be implemented with $O(m)$ space since each element has size $O(1)$ (recall that $|\phi'_u(c)| \leq 1$ since the coloring is proper). 
+% Since each set $\chi^{-1}(c)$ can be stored in space $O(|\chi^{-1}(c)|)$ and $\sum_{c}|\chi^{-1}(c)| = m$, these sets can be implemented in space $O(m)$. 
+Since $\sum_u |\miss_\chi(u) \cap C[\deg_G(u) + 1]| = O(m)$, the sets $\miss_\chi(u) \cap C[\deg_G(u) + 1]$ can be implemented in $O(m)$ space.
+
+\medskip
+\noindent \textbf{Implementing a Separable Collection:}
+We implement a separable collection $\U$ in a similar manner using the following\del{, for each $u \in V$}\fix{ (with the per-vertex maps and sets indexed by $u \in V$)}:
+\begin{itemize}
+    \item The map $\psi_u : C \longrightarrow \U$ where $\psi_u(c) := \{\f \in \U \mid u \in \f, c_{\f}(u) = c\}$.
+    \item \fix{An edge-indexed array $\mathrm{edgeOwner}[e]$ for $e \in E$ recording the unique u-fan $\f \in \U$ containing $e$, or $\bot$ if none exists.}
+    \item The set $C_{\U}(u) := \{c_{\f}(u) \mid \f \in \U, u \in \f\}$.
+    \item The set $\overline{C}_{\U}(u) := \left(\miss_\chi(u) \cap C[\deg_G(u) + 1] \right) \setminus C_{\U}(u)$.
+\end{itemize}
+We again implement all of the maps and sets using balanced binary trees, allowing us to access and change entries in $O(\log \mu)$ time.
+We note that, since $\U$ is separable, $|\psi_u(c)| \leq 1$ for all $u \in V$ and $c \in C$. Each time we remove a color $c \in C$ from the palette $\miss_\chi(u)$ of a vertex $u \in V$, we can update $\overline{C}_{\U}(u)$ in $O(\log \mu)$ time and check $\psi_u(c)$ in $O(\log \mu)$ time to find any u-component that has been damaged. Each time we add or remove a u-fan from $\U$, we can update all of these data structures in $O(\log \mu)$ time. 
+Furthermore, we can initialize these data structures for an empty collection in $O(m \log \mu)$ time by creating a empty maps $\psi_u$ and empty sets $C_{\U}(u)$ for each $u \in V$ and copying the sets $\overline{C}_{\U}(u) = \miss_\chi(u) \cap C[\deg_G(u) + 1]$ for each $u \in V$ which are maintained by the data structures for the edge coloring $\chi$.
+Since $\U$ is separable, \fix{whenever $\deg_G(u) + 1 \leq \mu$, }we can see that $\overline{C}_{\U}(u) \neq \emptyset$.\fixref{fix:claim35} Thus, whenever we want a color from the set $\miss_\chi(u) \setminus C_{\U}(u)$, it suffices to take an arbitrary color from the set $\overline{C}_{\U}(u)$.
+
+For each $\f \in \U$, we can see that $\f$ is contained at most $3$ different $\psi_u$. Thus, the total space required to store the binary trees that implement the $\psi_u$ is $O(|\U|)$. Since $\U$ is separable, the u-fans in $\U$ are edge-disjoint, and thus $|\mathcal U| \leq m$. It follows that the maps $\psi_u$ \fix{and the array $\mathrm{edgeOwner}$ }can be stored with $O(m)$ space. For each $u \in V$, we can observe that $|C_{\U}(u)| \leq \deg_G(u)$ since at most $\deg_G(u)$ many u-fans in $\U$ contain the vertex $u$, and $|\overline{C}_{\U}(u)| \leq \deg_G(u) + 1$ since $\overline{C}_{\U}(u) \subseteq C[\deg_G(u) + 1]$. Thus, the total space required to store the sets $\{C_{\U}(u)\}_{u \in V}$ and $\{\overline{C}_{\U}(u)\}_{u \in V}$ is $O(m)$.
+
+\subsection{Implementing the Operations from \Cref{sec:data struc overview}}\label{sec:implementing queries}
+
+We now describe how to implement each of the operations from \Cref{sec:data struc overview}.
+
+\medskip
+\noindent \textbf{Implementing} $\textsc{Initialize}(G, \chi)$: Suppose that we are given the graph $G$ and $O(\log \mu)$ time query access to an edge coloring $\chi$ of $G$. We can initialize the data structures used to maintain the maps $\phi_u$ and $\phi_u'$ in $O(m \log \mu)$ time.
+% We can then scan through the edges $e \in E$ and initialize the sets $\chi^{-1}(c)$ in $O(m)$ time. 
+We can then scan through the vertices $u \in V$ and initialize the sets $\miss_\chi(u) \cap C[\deg_G(u) + 1]$ in $O(m \log\mu)$ time. We can then initialize the data structures for an empty separable collection in $O(m\log \mu)$ time by creating empty maps $\psi_u$\fix{, setting $\mathrm{edgeOwner}[e] \leftarrow \bot$ for all $e \in E$,} and initializing the sets $C_{\U}(u) \leftarrow \emptyset$ and $\overline{C}_{\U}(u) \leftarrow \miss_\chi(u) \cap C[\deg_G(u) + 1]$ for each $u \in V$.
+
+\medskip
+\noindent \textbf{Implementing} $\textsc{Insert}_{\U}(\f)$: By \fix{checking $\mathrm{edgeOwner}[e] = \bot$ for both edges $e \in \f$ ($2$ array lookups) and }performing at most $3$ queries to the maps $\psi_u$, we can check if $\U \cup \{\f\}$ is separable.\fixnote{fix:ds-insert}{Querying $\psi_u(c_{\f}(u))$, $\psi_v(c_{\f}(v))$, and $\psi_w(c_{\f}(w))$ checks only Condition~2 of Definition~3.2 (color disjointness at vertices) and misses Condition~1 (edge-disjointness). On a star with center $u$ and three uncolored leaves $v_1, v_2, v_3$ ($\mu \geq 4$), if $\f_1 = (u, v_1, v_2, 1, 2, 2) \in \U$ and $\f_2 = (u, v_1, v_3, 3, 4, 4)$, then $\psi_u(3)$, $\psi_{v_1}(4)$, and $\psi_{v_3}(4)$ are all empty even though $\f_1$ and $\f_2$ share the edge $(u, v_1)$. Maintaining the $O(m)$-space array $\mathrm{edgeOwner}$ checks and updates edge-disjointness in $O(1)$ time.} If so we can update the $\psi_u$\fix{, set $\mathrm{edgeOwner}[e] \leftarrow \f$ for both edges $e \in \f$,} and \fix{update }the sets $C_{\U}(x)$ and $\overline{C}_{\U}(x)$ for $x \in \f$ in $O(\log \mu)$ time in order to insert $\f$ into $\U$. Otherwise, we return $\texttt{fail}$.
+
+\medskip
+\noindent \textbf{Implementing} $\textsc{Delete}_{\U}(\f)$: We can first make a query to the $\psi_u$ to ensure that $\f \in \U$. If so, we can update the $\psi_u$\fix{, reset $\mathrm{edgeOwner}[e] \leftarrow \bot$ for both edges $e \in \f$,} and \fix{update }the sets $C_{\U}(x)$ and $\overline{C}_{\U}(x)$ for $x \in \f$ in $O(\log \mu)$ time to remove $\f$ from $\U$.
+
+\medskip
+\noindent \textbf{Implementing} $\textsc{Find-U-Fan}_{\U}(x,c)$: We make a query to $\psi_x$ and check if there is an element $\psi_x(c)$. If no such element is contained in $\psi_x$, then return $\texttt{fail}$. Otherwise, return the unique u-fan in the set $\psi_x(c)$. This takes $O(\log \mu)$ time.
+
+\medskip
+\noindent \textbf{Implementing} $\textsc{Missing-Color}_{\U}(x)$: Return an arbitrary color from the set $\overline{C}_{\U}(x)$ \fix{(valid when $\deg_G(x) + 1 \leq \mu$)}.\fixref{fix:claim35}
+

@@ -1,0 +1,61 @@
+\begin{tikzpicture}[
+		square/.style={draw, minimum size=1mm, fill=#1}, % Style for square nodes
+		node distance=0.5cm, % Space between nodes
+		scale=0.8
+		]
+		
+		% Define 5 square nodes with different colors
+		\node[square=red] (1) at (0, 0) {};
+		\node[square=OrangeRed] (2) at (0, 1) {};
+		\node[square=BrickRed] (3) at (0, 2) {};
+		\node[square=VioletRed] (4) at (0, 3) {};
+		\node[square=Salmon] (5) at (0, 4) {};
+		
+		\draw[draw, thick] (0, 2) ellipse (1.5cm and 3cm);
+		\node at (0,-1.5) {$C_i$};
+		
+		\node[square=cyan] (11) at (7, 0) {};
+		\node[square=TealBlue] (12) at (7, 1) {};
+		\node[square=MidnightBlue] (13) at (7, 2) {};
+		\node[square=SkyBlue] (14) at (7, 3) {};
+		\node[square=Cerulean] (15) at (7, 4) {};
+		
+		\draw[draw, thick] (7, 2) ellipse (1.5cm and 3cm);
+		\node at (7,-1.5) {$C_j$};
+				
+		\draw[
+		decorate, % Enable decoration
+		decoration={snake, amplitude=0.8mm, segment length=3mm}, % Define the wavy style
+		thick, % Line thickness
+		gray % Line color
+		] (1) -- (11);
+		
+		\draw[
+		decorate, % Enable decoration
+		decoration={snake, amplitude=0.8mm, segment length=3mm}, % Define the wavy style
+		thick, % Line thickness
+		gray % Line color
+		] (2) -- (12);
+		
+		\draw[
+		decorate, % Enable decoration
+		decoration={snake, amplitude=0.8mm, segment length=3mm}, % Define the wavy style
+		thick, % Line thickness
+		gray % Line color
+		] (3) -- (13);
+		
+		\draw[
+		decorate, % Enable decoration
+		decoration={snake, amplitude=0.8mm, segment length=3mm}, % Define the wavy style
+		thick, % Line thickness
+		gray % Line color
+		] (4) -- (14);
+		
+		\draw[
+		decorate, % Enable decoration
+		decoration={snake, amplitude=0.8mm, segment length=3mm}, % Define the wavy style
+		thick, % Line thickness
+		gray % Line color
+		] (5) -- (15);
+		
+\end{tikzpicture}

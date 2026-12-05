@@ -1,0 +1,78 @@
+\begin{tikzpicture}[thick,scale=0.9]
+	\draw (-1, 1) node(u1)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = above:$u_1$] {};
+	\draw (0, 0) node(v1)[circle, draw, color=red, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = below:$v_1$] {};
+	\draw (-2, 0) node(w1)[circle, draw, color=red, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = below:$w_1$] {};
+	
+	\draw [gray!50] plot [smooth cycle] coordinates {(-1, 1.8) (0.5, -0.3) (-1, -0.8) (-2.5, -0.3)};
+	\node at (-1,2.2) {u-fan $\f_1$};
+	
+	\draw (1, -1) node(1)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (2, 0) node(2)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (4, 0) node(3)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (5, -1) node(4)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (6, 0) node(5)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (8, 0) node(6)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (9, -1) node(7)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (10, 0) node(8)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (12, 0) node(9)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	
+	\draw [line width = 0.5mm, dashed] (u1) to (v1);
+	\draw [line width = 0.5mm, dashed] (u1) to (w1);
+	\draw [line width = 0.5mm, color=orange] (v1) to (1);
+	\draw [line width = 0.5mm, color=red] (1) to (2);
+	\draw [line width = 0.5mm, color=orange] (2) to (3);
+	\draw [line width = 0.5mm, color=red] (3) to (4);
+	\draw [line width = 0.5mm, color=orange] (4) to (5);
+	\draw [line width = 0.5mm, color=red] (5) to (6);
+	\draw [line width = 0.5mm, color=orange] (6) to (7);
+	\draw [line width = 0.5mm, color=red] (7) to (8);
+	\draw [line width = 0.5mm, color=orange] (8) to (9);
+	
+	\draw (-1, -3) node(u2)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = below:$u_2$] {};
+	\draw (0, -2) node(v2)[circle, draw, color=cyan, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = above:$v_2$] {};
+	\draw (-2, -2) node(w2)[circle, draw, color=cyan, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = above:$w_2$] {};
+	
+	\draw [gray!50] plot [smooth cycle] coordinates {(-1, -3.8) (0.5, -1.7) (-1, -1.2) (-2.5, -1.7)};
+	\node at (-1,-4.2) {u-fan $\f_2$};
+	
+	\draw (2, -2) node(12)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (4, -2) node(13)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (6, -2) node(15)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (8, -2) node(16)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (10, -2) node(18)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (12, -2) node(19)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	
+	\draw [line width = 0.5mm, dashed] (u2) to (v2);
+	\draw [line width = 0.5mm, dashed] (u2) to (w2);
+	\draw [line width = 0.5mm, color=Emerald] (v2) to (1);
+	\draw [line width = 0.5mm, color=cyan] (1) to (12);
+	\draw [line width = 0.5mm, color=Emerald] (12) to (13);
+	\draw [line width = 0.5mm, color=cyan] (13) to (4);
+	\draw [line width = 0.5mm, color=Emerald] (4) to (15);
+	\draw [line width = 0.5mm, color=cyan] (15) to (16);
+	\draw [line width = 0.5mm, color=Emerald] (16) to (7);
+	\draw [line width = 0.5mm, color=cyan] (7) to (18);
+	\draw [line width = 0.5mm, color=Emerald] (18) to (19);
+	
+\end{tikzpicture}

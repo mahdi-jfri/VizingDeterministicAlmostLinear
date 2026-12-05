@@ -1,0 +1,755 @@
+\section{Technical Overview}\label{sec:tech overview}
+
+
+
+
+To highlight the main ideas behind our approach, in this section we instantiate our algorithm on bipartite graphs. Let $G = (V, E)$ be the input bipartite graph with maximum degree $\Delta$. Consider any {\bf partial $\Delta$-coloring} $\chi : E \longrightarrow [\Delta] \cup \{ \bot \}$ of $G$, where $\{ e \in E : \chi(e) = \bot \}$ is the set of {\bf uncolored} edges. We say that $\chi$ is {\bf valid} iff no two edges incident on the same vertex receive the same color (from $[\Delta]$) under $\chi$. Unless explicitly stated otherwise, we will only consider valid partial colorings. Consider any subset $S \subseteq \{ e \in E : \chi(e) = \bot \}$ of uncolored edges. The phrase {\bf extending the coloring $\chi$ to $S$} refers to the following operation: Change the colors (under $\chi$)  of some edges in $\{ e \in E : \chi(e) \neq \bot\}$ and assign a color  $\chi(e) \in [\Delta]$ to every edge  $e \in S$, while ensuring that $\chi$  remains a valid partial coloring of $G$.
+
+
+In the rest of this section, we present an overview of the proof of the theorem below; in the runtime bound we will not optimize the logarithmic factors.
+
+\begin{theorem}
+\label{thm:bipartite}
+There is a deterministic algorithm that,
+given as input a {\em bipartite} graph $G = (V, E)$ with $n$ vertices, $m$ edges and maximum degree $\Delta$, and a valid partial coloring $\chi : E \rightarrow [\Delta] \cup \{ \bot \}$ such that the set $U = \{ e \in E : \chi(e) = \bot\}$ of uncolored edges forms a matching, extends $\chi$ to the edges in $U$ in time $\tilde{O}\left(m \cdot 2^{\Theta(\sqrt{\log \Delta})}\right)$.
+\end{theorem}
+
+We note that using a standard {\em Euler partitioning} technique, \Cref{thm:bipartite} immediately implies an $\tilde{O}\left(m \cdot 2^{\Theta(\sqrt{\log \Delta})} \right)$ time algorithm for $\Delta$-coloring a bipartite graph; see the last two paragraphs of \Cref{sec:forward:pointer} for a detailed discussion on this technique. Moreover, in this technical overview section, we ignore low-level implementation details of the supporting data structures, and hide polylogarithmic factors in runtime inside the $\tilde{O}(\cdot)$ notation. Finally, for simplicity of exposition, we assume that the input graph $G$ is almost-regular, as described below.
+
+\begin{assumption}
+\label{assume:regular}
+In the input graph $G = (V, E)$, every vertex $v \in V$ has degree at least $\Omega(\Delta)$. Thus, as a corollary, we have $m = \Theta(n\Delta)$.
+\end{assumption}
+
+Before proceeding with the proof-sketch of \Cref{thm:bipartite}, we make two important remarks. First, the algorithmic framework developed in this section almost seamlessly extends to $(\Delta+1)$-coloring in general graphs, via the machinery of {\em u-fans} (see \Cref{sec:u-fans def}). Thus, although \Cref{thm:bipartite} in itself does not give us any new result, for it was known since the 1980s how to compute a $\Delta$-coloring in a bipartite graph in deterministic near-linear time~\cite{cole1982edge}, {\em our approach} for deriving \Cref{thm:bipartite} contains all the key conceptual insights that eventually lead to \Cref{thm:main:1}. Second, we use \Cref{assume:regular} purely for ease of exposition in this technical overview; this assumption does not take anything away from the key insights underpinning our approach.
+
+\medskip
+\noindent {\bf Roadmap:} In \Cref{sec:bipartite:prelim}, we introduce some key notations and concepts. \Cref{sec:bipartite:framework} presents \Cref{th:bipartite:sparsification}, which summarizes a {\em type sparsification} framework that underpins our entire algorithm. Immediately after stating \Cref{th:bipartite:sparsification}, we explain how it implies \Cref{thm:bipartite}. In \Cref{sec:randomized:bipartite}, we present a  {\em randomized} algorithm for type sparsification. In \Cref{sec:compare:bipartite}, we compare this new randomized algorithm against the algorithm of \cite{ABBC2025}, and point out the barrier towards efficiently derandomizing the latter.  \Cref{sec:deterministic:bipartite} demonstrates how the new randomized algorithm from \Cref{sec:randomized:bipartite} helps us overcome this barrier. Specifically, we derandomize the algorithm from \Cref{sec:randomized:bipartite}, which leads us to the proof of \Cref{th:bipartite:sparsification}.
+
+\subsection{Notations and Preliminaries} 
+\label{sec:bipartite:prelim}
+Let $C = \{1, \ldots, \Delta\}$ be the palette of available colors. Moreover, let $\miss_{\chi}(u) := \{ \alpha \in C : \chi(u, v) \neq \alpha \text{ for all } (u, v) \in E\}$ denote the set of {\bf missing colors} at a vertex $u \in V$, w.r.t.~$\chi$. A {\bf type} is an unordered pair of distinct colors from $C$. For any two subsets $A, B \subseteq C$, we slightly abuse the notation and define $A \times B := \{ \{\alpha, \beta \} : \alpha \in A, \beta \in B \}$ to be the set of types with one color in $A$ and the other color in $B$. Given any type $\tau = \{ \alpha, \beta \} \in C \times C$
+an {\bf alternating path} $P$ of type $\tau$ is a {\em maximal} path in $G = (V, E)$ whose edges are alternatively colored with $\alpha$ and $\beta$. We use the phrase {\bf flipping the alternating path $P$} to denote an operation where every edge on $P$ with color $\alpha$ (resp.~$\beta$) changes its color to $\beta$ (resp.~$\alpha$). It is easy to verify that the underlying partial coloring continues to remain valid even after we flip an alternating path. We say that {\bf an uncolored edge $(u, v) \in E$ is of type $\{\alpha, \beta\}$ iff $\alpha \in \miss_{\chi}(u)$ and $\beta \in \miss_{\chi}(v)$} (or vice versa). We say that an {\bf  alternating path (resp.~uncolored edge) is of type $A \times B$ iff it is of type $\tau$ for some $\tau \in A \times B$}.
+
+\subsection{The Framework: Type Sparsification}
+\label{sec:bipartite:framework}
+
+The theorem below encapsulates our main technical contribution in this paper. 
+
+\begin{theorem}
+\label{th:bipartite:sparsification}
+Consider any palette $C$ of colors, and  any  valid partial coloring $\chi : E \longrightarrow C \cup \{ \bot \}$ of the input graph $G = (V, E)$, such that the set $U = \{ e \in E : \chi(e) = \bot\}$ of uncolored edges forms a matching. Define $\lambda = |U|$. Fix any parameter $\eta \in [|C|]$ such that $|C|/(2\eta)$ is an integer, and any partition of the palette $C$ into $\eta$ subsets $\C_1, \ldots, \C_{\eta} \subseteq C$, such that $|{\C_i}| = |C|/\eta$ for all $i \in [\eta]$.
+
+Then, in $\tilde{O}(m \cdot \poly(\eta))$ time, we can change the colors assigned to some of the edges in $E \setminus U$, and ensure that after these changes a constant fraction of the edges in $U$ have types in $\bigcup_{k=1}^{\eta} (\C_k \times \C_k)$.
+\end{theorem}
+
+\medskip
+\noindent {\bf Remark.} Unless explicitly specified otherwise, throughout the rest of \Cref{sec:tech overview} we will use the symbol $C = \{1, \ldots, \Delta\}$ to denote a palette of $\Delta$ colors, where $\Delta$ is the maximum degree of the input graph $G = (V, E)$. However, \Cref{th:bipartite:sparsification} holds even if $|C| < \Delta$, as long as $\chi : E \longrightarrow C \cup \{\bot\}$ remains a valid partial coloring. 
+
+We say that \Cref{th:bipartite:sparsification} achieves {\bf type sparsification}, for the following reason. Initially, the types of the edges in $U$ are chosen from the set $C \times C = [\Delta] \times [\Delta]$, and there are $O(\Delta^2)$ many such types. However, after we run the deterministic algorithm guaranteed by this theorem, the types of a constant fraction of the edges in $U$ are chosen from  $\bigcup_{k=1}^\eta (\C_k \times \C_k)$, and there are $\eta \cdot O((\Delta/\eta)^2) = O(\Delta^2/\eta)$ many such types. So, for a constant fraction of the edges in $U$, the set of possible types shrinks by a factor of $\Theta(\eta)$; we say that such edges in $U$ {\bf survive} this type sparsification. 
+
+
+Intuitively, imagine that we have a $\eta\times \eta$ matrix representing a heatmap, where the $(i, j)$-th entry is the number of edges in $U$ whose type belongs to $\C_i\times \C_j$. Suppose that the number of edges with types in each $\C_i\times \C_j$ initially is more or less balanced, so that, for each $1\leq i, j\leq \eta$, the number of edges in $U$ with types in $\C_i\times \C_j$ is at most $|U| / \eta^2$. Then the heatmap initially looks quite uniform. The goal of \Cref{th:bipartite:sparsification} is to modify the partial coloring $\chi$ so that this matrix looks more diagonal. See \Cref{diag} for an illustration.
+
+\begin{figure}
+	\centering
+	\input{figs/diag}
+	\caption{In this example, we have $\eta = 10$. The matrix heatmap is initially the left one. After we run the algorithm of \Cref{th:bipartite:sparsification}, most weights are concentrated along the diagonal.}
+	\label{diag}
+\end{figure}
+
+We now explain why \Cref{th:bipartite:sparsification} implies \Cref{thm:bipartite}.
+Fix a small $\epsilon \in (0, 1)$. For now, think of $\epsilon$ as being a small constant. Set $\eta := \Delta^\epsilon$.
+For simplicity, suppose that $\Delta$ (the maximum degree of the input graph) is $2$ times an integer power $\eta$, i.e. $\Delta = 2 \cdot \eta^{q}$ for some $q \in \mathbb N$.\footnote{We only make this assumption in the technical overview to simplify the technical details, since this leads to a clean recursion tree. We do not need such an assumption in the actual proof.}
+
+Next, we apply the type sparsification algorithm from \Cref{th:bipartite:sparsification} on the input graph $G = (V, E)$. This takes $\tilde{O}\left(m \cdot \Delta^{\Theta(\epsilon)}\right)$ time. Once the algorithm finishes execution, let $U^{(s)} \subseteq U$ be the set of surviving uncolored edges. Consider the following natural partition of $U^{(s)}$ into subsets $U_1, \dots, U_{\eta} \subseteq U^{(s)}$, where $U_i := \{ e \in U^{(s)} : e \text{ is of type } \C_i \times \C_i\}$ for each $i \in [\eta]$. \Cref{th:bipartite:sparsification} guarantees that $|U^{(s)}| \geq \lambda/\kappa$, where $\lambda = |U|$ and $\kappa > 0$ is a sufficiently large absolute constant. Now, for each $i \in [\eta]$, define the subgraph $\mathcal{G}_i = (V, \mathcal{E}_i)$, where $\mathcal{E}_i := U_i \cup \{e \in E : \chi(e) \in \mathcal{C}_i\}$. Let $\chi_i : \mathcal{E}_i \longrightarrow \C_i \cup \{ \bot \}$ denote the restriction of $\chi$ in $\mathcal{G}_i$, so that we have $\chi_i(e) = \chi(e)$ for all $e \in \mathcal{E}_i$. Note that $\chi_i$ is a valid partial coloring with the palette $\C_i$ in $\mathcal{G}_i$, and that $|{\C_i}| = \Delta/\eta$. Furthermore, the edge-sets $\{ \mathcal{E}_i\}_{i \in [\eta]}$ and the palettes $\{ \mathcal{C}_i \}_{i \in [\eta]}$ are both mutually disjoint.
+
+We now recursively invoke the type sparsification algorithm from \Cref{th:bipartite:sparsification} on $(\mathcal{G}_i, \chi_i, \mathcal{C}_i)$, for all $i \in [\eta]$. We refer to the quantity  $|\mathcal{C}_i|$ as the {\bf palette-size} of the recursive call of $(\mathcal{G}_i, \chi_i, \mathcal{C}_i)$. The base-case of this recursive algorithm occurs when the palette-size becomes small, and in particular $2$ (by our assumption that $\Delta$ is $2$ times an integer power of $\eta$);\footnote{Without this assumption, the base case occurs when the palette size becomes $O(\eta)$. 
+It is easy to extend the argument of this section to a base case with a palette size of $O(\eta)$, as we demonstrate in the actual proof.} at that point we do not make any further recursive calls.
+Finally, the parameter $\eta$ remains  equal to $\Delta^\epsilon$, where $\Delta$ is the maximum degree of the initial input graph, {\em across all the recursive calls}.
+
+
+
+It is easy to verify the following facts: (i) Since the palette-size decays by a factor of $\eta = \Delta^\epsilon$ at each recursion layer,
+the recursion tree of this procedure has depth $1/\epsilon$. (ii) Across any two consecutive layers of this recursion tree, the number of surviving edges in $U$ drops by at most a factor of $\kappa$. Thus, across the very last layer of this recursion tree, the total number of surviving uncolored edges is $\Omega\left(\lambda/\kappa^{1/\epsilon} \right)$. (iii) Since the edge-sets and color palettes of different subgraphs at each layer are mutually disjoint, the time spent on each layer of this recursion tree is $\tilde{O}(m \cdot \text{poly}(\eta)) = \tilde{O}\left(m \cdot \Delta^{\Theta(\epsilon)} \right)$. So, the overall runtime across all the layers is $\tilde{O}\left(\epsilon^{-1} \cdot m \cdot \Delta^{\Theta(\epsilon)} \right)$.
+
+Now, consider a ``node''\footnote{Not to be confused with a vertex in the input graph.} $\left( \mathcal{G}' = (V, \mathcal{E}'), \chi', \mathcal{C}'\right)$ at the last layer of this recursion tree. Let $\mathcal{U}' \subseteq U \cap \mathcal{E}'$ denote the surviving uncolored edges in $\mathcal{G}'$, under $\chi'$. Since $|{\C'}| = 2$, $\chi'$ is a valid partial coloring of $\mathcal{G}'$ with palette $\mathcal{C}'$, every edge in $\mathcal{U}'$ is of type $\mathcal{C}' \times \mathcal{C}'$, and the edges in $\mathcal{U}'$ form a matching, it is easy to verify that the subgraph $\mathcal{G}'$ has maximum degree $\leq 2$. Thus, in a straightforward manner, we extend the partial coloring $\chi'$ to a constant fraction of the edges in $\mathcal{U}'$ in deterministic $\tilde{O}\left(|\mathcal{E}'| \right)$ time by flipping alternating paths of at most one type, without impacting the other  ``nodes'' at the last layer of the recursion tree (as their palettes have no overlap with $\mathcal{C}'$).
+
+
+
+To summarize, we infer that in deterministic $\tilde{O}\left(\epsilon^{-1} \cdot m \cdot \Delta^{\Theta(\epsilon)} \right)$ time, the above procedure extends the partial coloring $\chi$ to $(1/\kappa^{1/\epsilon})$-fraction of the initial set $U$ of uncolored edges. Repeating this procedure $\tilde{O}\left(\kappa^{1/\epsilon}\right)$ many times, we obtain a deterministic algorithm for extending the initial partial coloring $\chi$ to all the edges in $U$. This algorithm runs in $\tilde{O}\left(\kappa^{1/\epsilon} \cdot \epsilon^{-1} \cdot m \cdot \Delta^{\Theta(\epsilon)} \right)$ time. Now, \Cref{thm:bipartite} follows if we balance the relevant terms by setting $\epsilon := \Theta(1 / \sqrt{ \log \Delta})$.
+
+\subsection{A Randomized Algorithm for Type Sparsification}
+\label{sec:randomized:bipartite}
+
+
+We now present a {\em randomized} algorithm that performs the same task as specified in the statement of \Cref{th:bipartite:sparsification}.  \Cref{th:round:bipartite:randomized} summarizes this result. For simplicity of exposition, throughout this section we assume that $C = \{1, \ldots, \Delta\}$ is a palette of $\Delta$ colors (see the remark immediately after \Cref{th:bipartite:sparsification}). We start by introducing a few more useful notations and terminologies.
+
+For every $k \in [\eta]$, we further  partition (arbitrarily) the set $\C_k$ into two equally sized subsets $C_{2k-1} \subseteq \C_k$ and $C_{2k} = \C_k \setminus C_{2k-1}$, so that $|C_{2k-1}| = |C_{2k}| = \Delta/(2\eta) = r$ (say). Thus, the palette $C = [\Delta]$ is partitioned into subsets $C_1,  \ldots, C_{2\eta}$, where $\C_k = C_{2k-1} \cup C_{2k}$ for all $k \in [\eta]$. By relabeling the colors, w.l.o.g.~we assume that $C_i = [(i-1)r+1, ir]$ for all $i \in [2\eta]$. We say that a type $\tau \in C \times C$
+is {\bf uniform} iff $\tau \in C_i \times C_i$ for some $i \in [2\eta]$, and {\bf aligned} iff $\tau \in C_{2k-1} \times C_{2k}$ for some $k \in [\eta]$. A type $\tau$ is {\bf social} if it is either uniform or aligned. Finally, we say that an edge $e \in U$ is {\bf social} if $e$ has a type that is social. In words, \Cref{th:bipartite:sparsification} asks us to change the colors of some edges in $E \setminus U$, so as to ensure that a constant fraction of the edges in $U$ become social.
+
+At the start of our type sparsification algorithm, let $U_{\texttt{uni}} \subseteq U$ denote the collection of uncolored edges that have uniform types, and let $U^\star := U \setminus U_{\texttt{uni}}$ denote the remaining set of uncolored edges. By scanning through the edges in $U$, we can identify the subsets $U_{\texttt{uni}}$ and $U^\star$ in $\tilde{O}(|U| \cdot \Delta) = \tilde{O}(n\Delta) = \tilde{O}(m)$ time (see \Cref{assume:regular}). If $|U_{\texttt{uni}}| \geq |U|/2$, then we are done, since a constant fraction of the edges are already social. Thus, for the rest of this section, we assume that $|U^\star| \in [|U|/2, |U|] = [\lambda/2, \lambda]$. Our goal will be to ensure that $\Omega(\lambda)$ many  edges in $U^\star$ are of aligned types (by changing the colors of some of the edges in $E \setminus U$).
+
+We will change the colors of some edges in $E \setminus U$, by flipping only some {\bf relevant} alternating paths. To be more specific, for any two distinct indices $i, j \in [2 \eta]$, define the mapping $\phi_{i \to j} : C_i \longrightarrow C_j$, as follows. For all $t \in [r]$, we have $\phi_{i \to j}((i-1)r+t) = (j-1)r+t$. In words,  $\phi_{i \to j}$ is a one-to-one function which maps the $t^{th}$ color in $C_i$ to the $t^{th}$ color in $C_j$. Observe that if $\phi_{i \to j}(\alpha) = \beta$, then $\phi_{j \to i}(\beta) = \alpha$; i.e., $\phi^{-1}_{i \to j} = \phi_{j \to i}$. We say that a {\bf  type $\tau$ is $j$-relevant, for some index $j \in [2\eta]$ iff $\tau = \{\alpha, \phi_{i \to j}(\alpha)\}$ for some $i \in [2\eta] \setminus \{j\}$ and $\alpha \in C_i$}; we say that {\bf an alternating path $P$ is $j$-relevant iff it is of a $j$-relevant type}; for convenience, define $\Gamma_j$ to be the set of all $j$-relevant types. Check \Cref{fig:color-match} for an illustration.
+
+\begin{figure}
+	\centering
+	\input{figs/color-match}
+	\caption{The mapping $\phi_{i \to j}$ defines a matching between colors in $C_i, C_j$. In this example we have drawn $5$ colors from color sets $C_i, C_j$, and colors connected by strings are matched together.}
+	\label{fig:color-match}
+\end{figure}
+
+\begin{observation}
+\label{obs:num:relevant:types}
+For all $j \in [2 \eta]$, there are at most $O(\Delta)$ many types in $C \times C$ that are $j$-relevant.
+\end{observation}
+
+\begin{proof}
+Suppose that $\tau = (\alpha, \beta)$ is a $j$-relevant type, and we are told that $\beta \in C_{j}$. Then, there are at most $(2\eta -1)$ choices for $\alpha$. Indeed, once we fix the index $i \in [2\eta] \setminus \{j\}$ such that $\alpha \in C_i$, there is only one unique choice for $\alpha$ which makes the type $\{\alpha, \beta\}$ $j$-relevant. Hence, there are at most $|C_{j}| \cdot (2\eta -1) = O((\Delta/\eta) \cdot \eta) = O(\Delta)$ many $j$-relevant types. 
+\end{proof}
+
+\subsubsection{Algorithm Description}
+\label{sec:algo:describe:bipartite}
+
+Our algorithm will consist of $\eta$ {\bf rounds}. In round $k \in [\eta]$, every alternating path we flip will be either $(2k-1)$-relevant or $(2k)$-relevant. In addition, we will satisfy the invariant stated below.
+
+\begin{invariant}
+\label{inv:round:bipartite} At the start of round $k \in [\eta]$, we have a collection of mutually-disjoint subsets $U_1, \ldots, U_{k-1} \subseteq U^\star$. For each $k' \in [k-1]$, the following two conditions hold.
+\begin{enumerate}
+\item $|U_{k'}| = \lambda/(100 \eta)$.
+\item Every edge $e \in U_{k'}$ is of type $C_{2k'-1} \times C_{2k'}$. Thus, the set $U_{k'}$ consists only of social edges.
+\end{enumerate}
+\end{invariant}
+
+
+
+The above invariant guarantees that at the end of the last (i.e., $\eta^{th}$ round), there are $\eta \cdot \lambda/(100 \eta) = \lambda/100$ social edges in $U^\star$, and so the algorithm terminates at this point. It remains to show how to implement a given round. Accordingly,  fix any index $k \in [\eta]$. {\bf We will now explain what happens in round $k$}.
+
+At the start of the round, we have the sets $U_1, \ldots, U_{k-1} \subseteq U^\star$ satisfying \Cref{inv:round:bipartite}, and we initialize $U_k \leftarrow \emptyset$. Subsequently, we perform a sequence of {\bf iterations}. In a given iteration, we sample an edge $e = (u, v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$ uniformly at random. If the iteration {\bf succeeds}, then we manage to ensure that the edge $e$ becomes of type $C_{2k-1} \times C_{2k}$ by changing the colors of some of the edges in $E \setminus U$, and we add the edge $e$ to the set $U_k$. Otherwise, the iteration {\bf fails}, and the set $U_k$, along with the colors assigned to the edges in $E \setminus U$, remains unchanged. In addition, we ensure that a successful iteration does not {\bf damage} any edge in $U_1 \cup \cdots \cup U_{k}$. More formally, during a successful iteration the sets $U_1, \ldots, U_{k-1}$ remain unchanged, and the only change that occurs in  $U_k$ is that the edge $e$ gets added to it. Furthermore, for each $k' \in [k]$, every edge $e' \in U_{k'}$ continues to be of type $C_{2k'-1} \times C_{2k'}$.  The round terminates after $\lambda/(100 \eta)$ successful iterations. It is easy to verify that \Cref{inv:round:bipartite} continues to hold at the start of the next round $(k+1)$.
+
+{\bf We now focus on explaining how a given iteration works}. Let $e = (u, v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$ be the edge we sample u.a.r.~at the start of the iteration, and suppose that $(u, v)$ is of type $\{\alpha, \beta\} \in C_i \times C_j$,  $i, j \in [2\eta]$,  $\alpha \in \miss_\chi(u) \cap C_i$, and $\beta \in \miss_\chi(v) \cap C_j$. To highlight the main idea, we focus on the most non-trivial scenario, which occurs when $\{i, j\} \cap \{2k-1, 2k\} = \emptyset$ and $\alpha \neq \beta$. W.l.o.g., suppose that $\alpha < \beta$.\footnote{Recall that each color is an integer in $[\Delta]$.} We designate the vertex $u$ as being the {\bf left endpoint} of $e$, and the vertex $v$ as being the {\bf right endpoint} of $e$. Let $\alpha_{2k-1} := \phi_{i \to (2k-1)}(\alpha)$ and $\beta_{2k} := \phi_{j \to 2k}(\beta)$. Let $P_u(e)$ (resp.~$P_v(e)$) be the alternating path starting from $u$ (resp.~$v$) that is of type $\{\alpha, \alpha_{2k-1}\}$ (resp.~$\{\beta, \beta_{2k}\}$).   Note that the paths $P_u(e)$ and $P_v(e)$ are respectively $(2k-1)$-relevant and $(2k)$-relevant (see \Cref{obs:relevant:bipartite}). {\bf We will use the notations $P_u(e)$ and $P_v(e)$ throughout the rest of this section.}
+
+Ideally, we would like to flip the alternating paths $P_u(e)$ and $P_v(e)$: After these flips, we have $\alpha_{2k-1} \in \miss_\chi(u)$ and $\beta_{2k} \in \miss_{\chi}(v)$. So,  the edge $(u, v)$ becomes of type $C_{2k-1} \times C_{2k}$, and we can add the edge $(u, v)$ to the set $U_k$. There is, however, one serious problem with this strategy. Specifically, it might be the case that the path $P_u(e)$  ends at a vertex $u'$ that is the endpoint of an edge (say) $(u', v') \in U_{k'}$, for some $k' \in [k]$, and if we flip the path $P_u(e)$ then the edge $(u', v')$ will no longer be of type $C_{2k'-1} \times C_{2k'}$. (A similar situation can occur with the path $P_v(e)$.) In other words, flipping the path $P_u(e)$ would {\em damage} the edge $(u', v')$. In this case, we say that the edge $(u, v)$ is {\bf bad}, and furthermore, the edge $(u', v')$ is {\bf responsible} for the edge $(u, v)$ being bad. Check \Cref{fig:overview-flip} for an illustration.
+
+\begin{figure}
+	\centering
+	\input{figs/overview-flip}
+	\caption{In this example, we attempt to align edge $(u, v)$ by flipping the $\{\alpha, \alpha_{2k-1}\}$-alternating path $P_u(e)$ from $u$ and the $\{ \beta, \beta_{2k}\}$-alternating path $P_v(e)$ from $v$. However, flipping the $\{\alpha, \alpha_{2k-1} \}$-alternating path from $u$ damages a previously aligned edge $(u', v')$ as $u'$ will not miss color $\alpha_{2k-1}$ anymore. In this case, $(u', v')$ is responsible for $(u, v)$.}
+	\label{fig:overview-flip}
+\end{figure}
+
+
+Otherwise, if flipping the paths $P_u(e)$ and $P_v(e)$ does not damage any edge in $U_1 \cup \cdots \cup U_{k}$, then we say that the edge $(u, v)$ is {\bf good}. To summarize, we implement the concerned iteration as follows. We {\bf traverse} the two alternating paths $P_u(e)$ and $P_v(e)$, and confirm whether or not the edge $(u, v)$ is good. If the edge $(u, v)$ is good, then we {\bf flip} the paths $P_u(e)$ and $P_v(e)$, add the edge $(u, v)$ to the set $U_k$, and then proceed towards the next iteration. 
+
+
+
+
+\subsubsection{Analysis}
+\label{sec:algo:analyze:bipartite}
+
+ From the description in \Cref{sec:algo:describe:bipartite}, it immediately follows that when the algorithm terminates, a constant fraction of the edges in $U$ have types in $\bigcup_{k=1}^\eta (\C_k \times \C_k)$, as desired by \Cref{th:bipartite:sparsification}.  It remains to bound the expected time complexity of this algorithm. Towards this end, we start with a couple of simple observations. Subsequently, \Cref{cl:iteration:bipartite:0} and \Cref{cl:iteration:bipartite} bound the expected runtime of a given iteration within a round $k \in [\eta]$, whereas \Cref{cl:iteration:bipartite:1} and \Cref{cor:iteration:bipartite:1} bound the probability that a given iteration is successful. Putting everything together, \Cref{lem:round:bipartite} bounds the expected runtime of a given round. This, in turn, leads us to \Cref{th:round:bipartite:randomized}.
+
+ \begin{observation}
+\label{obs:relevant:bipartite} During any given  iteration within a round $k \in [\eta]$, we traverse and/or flip at most two alternating paths $P_u(e)$ and $P_v(e)$, where $e = (u,v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$ is the edge we sample at the start of the iteration and $u$ (resp.~$v$) is the left (resp.~right) endpoint of $e$. The paths $P_u(e)$ and $P_v(e)$ are $(2k-1)$-relevant and $(2k)$-relevant, respectively.
+ \end{observation}
+
+ \begin{proof}
+Follows from the description of the algorithm in \Cref{sec:algo:describe:bipartite}.
+ \end{proof}
+
+\begin{observation}
+\label{obs:size:bipartite} Throughout the duration of round $k \in [\eta]$, we have $|U^\star \setminus (U_1 \cup \cdots \cup U_k)| \in [\lambda/4, \lambda]$.
+\end{observation}
+
+\begin{proof}
+By \Cref{inv:round:bipartite}, we have $|U_1 \cup \cdots \cup U_k| \leq k \cdot \lambda/(100 \eta) \leq \eta \cdot \lambda/(100 \eta) = \lambda/100$. The observation follows since we have already assumed that  $|U^\star| \in [\lambda/2, \lambda]$,
+\end{proof}
+
+ %For each edge $e^\star = (u^\star, v^\star) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$, arbitrarily designate one of its endpoints (say) $u^\star$ as being on the {\em left} and the other endpoint $v^\star$ as being on the {\em right}. 
+
+\begin{claim}
+\label{cl:iteration:bipartite:0} At any given point in time within a round $k \in [\eta]$, define 
+\begin{eqnarray*}
+\mathcal{P}_{\texttt{left}} & := & \{ P_{u^\star}(e^\star) : e^\star \in U^\star \setminus (U_1 \cup \cdots \cup U_k), u^\star \text{ is the left endpoint of } e^\star \}, \text{ and } \\ \mathcal{P}_{\texttt{right}} & := & \{ P_{v^\star}(e^\star) : e^\star \in U^\star \setminus (U_1 \cup \cdots \cup U_k), v^\star \text{ is the right endpoint of } e^\star \}.
+\end{eqnarray*}
+Let $|P|$ denote the length of an alternating path $P$. Then, we have 
+$\sum_{P \in \mathcal{P}_{\texttt{left}} \cup \mathcal{P}_{\texttt{right}}} |P| = O(m)$.
+\end{claim}
+
+\begin{proof}
+Recall that the edge-set $U^\star \setminus (U_1 \cup \cdots \cup U_k) \subseteq U$ forms a matching (see \Cref{th:bipartite:sparsification}). By \Cref{obs:num:relevant:types}, we have $|\Gamma_{2k-1}| = O(\Delta)$;
+recall that $\Gamma_{2k-1}$ is the set of all $(2k-1)$-relevant types.
+Since the total length of all alternating paths of a given type is at most $n$, it follows that $\sum_{P \in \mathcal{P}_{\texttt{left}}} |P| \leq |\Gamma_{2k-1}| \cdot n = O(\Delta n) = O(m)$ (see \Cref{assume:regular}). 
+Using an analogous argument, we get $\sum_{P \in \mathcal{P}_{\texttt{right}}} |P| = O(m)$. This concludes the proof.
+\end{proof}
+
+
+\begin{corollary}
+\label{cl:iteration:bipartite}
+Each iteration within a round $k \in [\eta]$  takes $\tilde{O}(m/\lambda)$ time in expectation.
+\end{corollary}
+
+
+\begin{proof}
+Let $e = (u, v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$ be the edge we sample u.a.r.~at the start of the iteration. %Throughout the proof, we use the notations introduced in the two paragraphs preceding the statement of \Cref{cl:iteration:bipartite}. 
+ Using appropriate supporting data structures, it is easy to ensure that the time spent during the given iteration is proportional to the total length of the paths $P_u(e)$ and $P_v(e)$. Thus, from now on, we focus on bounding the expected {\bf length} of each of these two paths.
+
+
+The edge-set $U^\star \setminus (U_1 \cup \cdots \cup U_k) \subseteq U$ forms a matching (see \Cref{th:bipartite:sparsification}). W.l.o.g., we assume that $u$ (resp.~$v$) is the left (resp.~right)  endpoint of the edge $e = (u, v)$. Accordingly, we have
+\begin{equation}
+\label{eq:length}
+\mathbb{E}\left[|P_u(e)|\right] = \frac{\sum_{P \in \mathcal{P}_{\texttt{left}}} |P| }{|U^\star \setminus (U_1 \cup \cdots \cup U_k)|} \text{ and } \mathbb{E}\left[|P_v(e)|\right] = \frac{\sum_{P \in \mathcal{P}_{\texttt{right}}} |P| }{|U^\star \setminus (U_1 \cup \cdots \cup U_k)|}.
+\end{equation}
+
+%Let $\Gamma_j \subseteq C \times C$ denote the collection of types that are $j$-relevant. By \Cref{obs:relevant:bipartite}, each path $P \in \mathcal{P}_{\texttt{left}}$ is of a type $\tau \in \Gamma_{2k-1}$. By \Cref{obs:num:relevant:types}, we have $|\Gamma_{2k-1}| = O(\Delta)$. Since the total length of all alternating paths of a given type is at most $n$, we get $\sum_{P \in \mathcal{P}_{\texttt{left}}} |P| \leq |\Gamma_{2k-1}| \cdot n = O(\Delta n) = O(m)$ (see \Cref{assume:regular}). Thus, \Cref{obs:size:bipartite} implies that
+%$$\mathbb{E}\left[|P_u(e)|\right] = \frac{\sum_{P \in \mathcal{P}_{\texttt{left}}} |P| }{|U^\star \setminus (U_1 \cup \cdots \cup U_k)|} = O\left( \frac{m}{\lambda}\right).$$
+
+%Using an analogous argument, we get  = $\mathbb{E}\left[|P_v(e)|\right] = O(m/\lambda)$. This concludes the proof.
+
+The corollary now follows from \Cref{obs:size:bipartite} and \Cref{cl:iteration:bipartite:0}.
+\end{proof}
+
+\begin{claim}
+\label{cl:iteration:bipartite:1} At the start of each iteration within round $k \in [\eta]$, at least a constant fraction of the edges in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$ are good.
+\end{claim}
+
+\begin{proof}
+The claim holds because of the following two key observations.
+
+\begin{observation}
+\label{ob:bipartite:100}
+Each edge  $e' \in U_1 \cup \cdots \cup U_{k-1}$ is responsible for at most $4$ bad edges.
+\end{observation}
+
+\begin{observation}
+\label{ob:bipartite:101}
+Each edge  $e' \in U_{k}$ is responsible for at most  $4\eta$ bad edges. 
+\end{observation}
+
+
+
+Taken together, \Cref{ob:bipartite:100} and \Cref{ob:bipartite:101}  (along with \Cref{inv:round:bipartite}) imply that the number of bad edges is at most 
+$$\sum_{k'=1}^{k-1} 4 \cdot |U_{k'}| + 4\eta \cdot |U_k| \leq 4k \cdot \lambda/(100 \eta) + 4\eta \cdot \lambda/(100 \eta) \leq 4\eta \cdot \lambda/(100 \eta) + \lambda/25 \leq (2/25) \cdot \lambda.$$
+Since $|U^\star \setminus (U_1 \cup \cdots \cup U_k)| \in [\lambda/4, \lambda]$ by \Cref{obs:size:bipartite}, {\em at most} a constant fraction of the edges in $U^\star \setminus (U_1 \cup \ldots \cup U_k)$ are bad; or equivalently, {\em at least} a constant fraction of the edges in $U^\star \setminus (U_1 \cup \ldots \cup U_k)$ are good. It now remains to explain why the two key observations hold.
+
+For \Cref{ob:bipartite:100}, consider any edge $e' = (u', v') \in U_{k'}$, for some $k' \in [k-1]$. W.l.o.g., let $e'$ be of type $\{\alpha', \beta'\}$, where $\alpha' \in \miss_{\chi}(u') \cap C_{2k'-1}$ and $\beta' \in \miss_{\chi}(v') \cap C_{2k'}$ (see \Cref{inv:round:bipartite}). Now, if $e'$ is responsible for some bad edge $e^\star = \left(u^\star, v^\star \right)$, then the following condition must hold.  Either  there exists an $i \in \{2k-1, 2k\}$ and an $x \in \{u^\star, v^\star\}$ such that the  alternating path of type $\{\alpha', \phi_{(2k'-1) \to i}(\alpha')\}$ starting from $u'$ ends at $x$; or  there exists an $i \in \{2k-1, 2k\}$ and an $x \in \{u^\star, v^\star\}$ such that the  alternating path of type $\{\beta', \phi_{(2k') \to i}(\beta')\}$ starting from $v'$ ends at $x$. It is easy to verify that there are at most two such alternating paths that start from $u'$ (resp.~$v'$), one for each  $i \in \{2k-1, 2k\}$. So, the edge $e'$ can be responsible for at most $2 \times 2 = 4$ bad edges. Check \Cref{fig:overview-socialize-damage1} for an illustration.
+
+\begin{figure}
+	\centering
+	\input{figs/overview-socialize-damage1}
+	\caption{In this picture, $e' = (u', v') \in U_{k'}$, for some $k'<k$. We have drawn two alternating paths of types $\{\alpha', \phi_{(2k'-1) \to i}(\alpha')\}$ and $\{\beta', \phi_{(2k') \to i}(\beta')\}$ from $u', v'$ which could damage some edges $e^\star$.}
+	\label{fig:overview-socialize-damage1}
+\end{figure}
+
+For \Cref{ob:bipartite:101}, consider any edge $e' = (u', v') \in U_{k}$. W.l.o.g., let $e'$ be of type $\{\alpha', \beta'\}$, where $\alpha' \in \miss_{\chi}(u') \cap C_{2k-1}$ and $\beta' \in \miss_\chi(v') \cap C_{2k}$ (see \Cref{inv:round:bipartite}). Now, if $e'$ is responsible for a bad edge $e^\star = \left(u^\star, v^\star \right)$, then the following condition must hold.  Either  there exists an $i \in [2\eta] \setminus \{2k-1, 2k\}$ and an $x \in \{u^\star, v^\star\}$  such that the  alternating path of type $\{\alpha', \phi_{(2k-1) \to i}(\alpha')\}$ starting from $u'$ ends at $x$; or  there exists an $i \in [2\eta] \setminus \{2k-1, 2k\}$ and an $x \in \{u^\star, v^\star\}$ such that the  alternating path of type $\{\beta', \phi_{(2k) \to i}(\beta')\}$ starting from $v'$ ends at $x$. It is easy to verify that there are at most $2\eta -2$ such alternating paths that start from $u'$ (resp.~$v'$), one for each  $i \in [2\eta] \setminus \{2k-1, 2k\}$. So, the edge $e'$ can be responsible for at most $2 \cdot (2\eta - 2) \leq 4\eta$ bad edges. Check \Cref{fig:overview-socialize-damage2} for an illustration.
+\begin{figure}
+	\centering
+	\input{figs/overview-socialize-damage2}
+	\caption{In this picture, $e' = (u', v') \in U_{k}$. We have drawn some alternating paths of types $\{\alpha', \phi_{(2k'-1) \to i}(\alpha')\}$ and $\{\beta', \phi_{(2k') \to i}(\beta')\}$ from $u', v'$ for three choices of $i\in [2\eta]\setminus \{2k-1, 2k\}$.}
+	\label{fig:overview-socialize-damage2}
+\end{figure}
+\end{proof}
+
+\noindent{\bf Remark.~} Note that the proofs of \Cref{obs:size:bipartite}, \Cref{cl:iteration:bipartite:0} and \Cref{cl:iteration:bipartite:1} do not rely on randomness in any way; we will use these statements also in the deterministic setting of \Cref{sec:deterministic:bipartite}.
+
+\begin{corollary}
+\label{cor:iteration:bipartite:1} Each iteration within a round $k \in [\eta]$ succeeds with constant probability.
+\end{corollary}
+
+\begin{proof}
+At the start of the iteration, we sample an edge $e \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$. The iteration succeeds if the sampled edge $e$ is good. The corollary now follows from \Cref{cl:iteration:bipartite:1}.
+\end{proof}
+
+
+
+
+\begin{lemma}
+\label{lem:round:bipartite}
+In the algorithm from \Cref{sec:algo:describe:bipartite}, each round takes $\tilde{O}(m/\eta)$ expected time.
+\end{lemma}
+
+\begin{proof}
+By \Cref{cl:iteration:bipartite}, each iteration within a round takes $\tilde{O}(m/\lambda)$ expected time. By \Cref{cor:iteration:bipartite:1}, each iteration succeeds with $O(1)$ probability, hence w.h.p.\ the  number of iterations per  round is $\tilde{O}(\lambda/\eta)$. So, the expected time complexity of a round is  $\tilde{O}(\lambda/\eta) \cdot \tilde{O}(m/\lambda) = \tilde{O}(m/\eta)$. 
+\end{proof}
+
+
+\begin{theorem}
+\label{th:round:bipartite:randomized}
+The algorithm from \Cref{sec:algo:describe:bipartite} performs the same task as specified in the statement of \Cref{th:bipartite:sparsification}, and runs in expected $\tilde{O}(m)$ time.
+\end{theorem}
+
+\begin{proof}
+Since the algorithm consists of $\eta$ rounds, the theorem follows from \Cref{lem:round:bipartite}.
+\end{proof}
+
+
+
+%Furthermore, using standard data structures, it is easy to ensure that the time complexity of the algorithm is dominated by the {\em number of occasions in which we change the color of an edge in $E \setminus U$}. 
+
+
+\subsection{Comparison with the Randomized Algorithm of \cite{ABBC2025}}
+\label{sec:compare:bipartite}
+
+We now explain how to derive the result of \cite{ABBC2025} from the randomized algorithm presented in \Cref{sec:randomized:bipartite}. Set $C = \{1, \ldots, \Delta\}$ to be the palette of $\Delta$ colors, and set $\eta := \Delta/2$. Thus, the palette $C = [\Delta]$ is  partitioned into subsets $\C_1, \ldots, \C_\eta \subseteq C$, where $|{\C_k}| = 2$ for all $k \in [\eta]$. W.l.o.g., suppose that $\C_k = \{2k-1, 2k\}$ for all $k \in [\eta]$.
+
+Next, execute only the {\em first} round of the algorithm from \Cref{sec:algo:describe:bipartite}. By \Cref{lem:round:bipartite}, this takes $\tilde{O}(m/\eta) = \tilde{O}(n\Delta/\eta) = \tilde{O}(n)$ {\em expected time}. By \Cref{inv:round:bipartite}, at the end of this round we have a subset $U_1 \subseteq U$ of uncolored edges such that $|U_1| = \Omega(\lambda/\Delta)$, and every edge in $U_1$ is of type $\{1, 2\} \times \{1, 2\}$. At this point, \cite{ABBC2025} extends the partial coloring $\chi$ to a constant fraction of the edges in $U_1$ in {\em deterministic} $\tilde{O}(n)$ time, by flipping some  alternating paths of type $\{1, 2\} \times \{1, 2\}$. 
+
+%To summarize, the above procedure extends the initial partial coloring to $\Omega(1/\Delta)$ fraction of the uncolored edges, in $\tilde{O}(n)$ expected time. Repeating this procedure $\tilde{O}(\Delta)$ times, we get an algorithm that runs in $\tilde{O}(n \Delta) = \tilde{O}(m)$ expected time (see \Cref{assume:regular}), and extends the initial partial coloring to {\em all} the uncolored edges in $U$.
+
+
+%\iffalse
+To summarize, the above procedure extends the initial partial coloring to $\Omega(1/\Delta)$ fraction of the uncolored edges, in $\tilde{O}(n)$ expected time. Repeating this procedure $\tilde{O}(\Delta)$ times, we get an algorithm that runs in $\tilde{O}(n \Delta) = \tilde{O}(m)$ expected time (see \Cref{assume:regular}), and extends the initial partial coloring to {\em all} the uncolored edges in $U$. Thus, the only part where randomization is used in this procedure is for this {\bf key task}: Implement round $k \in [\eta]$ of the algorithm from \Cref{sec:algo:describe:bipartite} in $\tilde{O}(n)$ time, when $\eta = \Delta/2$. We crucially require  that this key task gets implemented deterministically in {\em sublinear} $\hat{O}(n)$ time\footnote{$\hat{O}$ hides sub-polynomial factors.}, if we are to use it to design an almost-linear time deterministic algorithm for $\Delta$-coloring. This requirement is the {\em only} bottleneck towards our ultimate goal of derandomizing the algorithm of \cite{ABBC2025}. Nevertheless, the bottleneck seems insurmountable; just like many other computational problems in the sublinear setting, we do not see how to design a deterministic algorithm for this task that does {\em not}  read the entire input graph.
+%\fi
+
+
+Alternatively, to implement the above algorithm from \cite{ABBC2025} in a way that is more compatible with our framework discussed in \Cref{sec:randomized:bipartite}, we could also execute all $\eta = \Delta/2$ rounds of socialization steps before doing any color extensions, and then we would end up with a constant fraction of uncolored edges in $U$ whose types are from
+$\{1, 2\} \times \{1, 2\}, \{3, 4\} \times \{3, 4\},\ldots,
+\{\Delta-1, \Delta\} \times \{\Delta-1, \Delta\}$.
+%$
+%$\C_1\times \C_1, \C_2\times \C_2, \ldots, \C_\eta\times \C_\eta$. 
+At this point, we can easily 
+%deal with each type separately and 
+extend the partial coloring to %colors to all social edges 
+a constant fraction of the  edges in $U$
+in $\tilde{O}(\eta\cdot n) = \tilde{O}(m)$ time.
+Alas, de-randomizing this alternative approach would basically run into the same problem. 
+The core difficulty in a direct derandomization of the extreme case when $\eta = \Delta/2$ is that the total number of possible types of alternating paths the algorithm could potentially flip is $\Omega(\Delta\eta) = \Omega(\Delta^2)$. Hence, since we are aiming at a total time bound of $\tilde{O}(m) = \tilde{O}(n\Delta)$, the average time spent on each type of alternating paths should be $\tilde{O}(n/\Delta)$. %which is sublinear. 
+However, in the deterministic setting, for a single type of alternating paths, we cannot find and process a  $1/\Delta$-fraction of these paths in $\tilde{O}(n/\Delta)$ time,
+since we can only exploit the property that their total length is bounded by $O(n)$.
+In our deterministic algorithm, we will set $\eta$ to be much smaller than $\Delta/2$, namely $\eta = \Delta^\epsilon$ for a small $\epsilon$, with the advantage that we will only flip $O(\Delta^{1+\epsilon})$ different types of alternating paths. 
+
+
+
+Our main conceptual contribution in this paper is to formulate the notion of {\em type sparsification}, as captured in the statement of \Cref{th:bipartite:sparsification}, and derive the new randomized algorithm presented in \Cref{sec:randomized:bipartite}. Since \Cref{th:bipartite:sparsification} asks for a time complexity of $\tilde{O}(m \cdot \text{poly}(\eta))$ and the randomized algorithm from \Cref{sec:randomized:bipartite} has $\eta$ rounds, this gives us an added flexibility of  implementing a given round in  $\tilde{O}(m \cdot \text{poly}(\eta))$ time, as opposed to the sublinear $\tilde{O}(m/\eta)$ time guarantee of \Cref{lem:round:bipartite}. In \Cref{sec:deterministic:bipartite}, we show how to exploit this flexibility; and indeed present a {\em deterministic} $\tilde{O}(m \cdot \text{poly}(\eta))$ time algorithm for implementing a given round. This leads us to \Cref{th:bipartite:sparsification}, which, as explained in \Cref{sec:bipartite:framework}, implies \Cref{thm:bipartite}.
+
+\subsection{Derandomization: Proof of \Cref{th:bipartite:sparsification}}
+\label{sec:deterministic:bipartite}
+
+We now show how to derandomize the algorithm from \Cref{sec:randomized:bipartite}. Recall the description of the randomized algorithm from \Cref{sec:algo:describe:bipartite}. Specifically, all we need is a deterministic subroutine for the following task: Implement a given round $k \in [\eta]$. We devote the rest of this section towards explaining how to perform this task in deterministic $\tilde{O}(m \cdot \text{poly}(\eta))$ time. Since the algorithm from \Cref{sec:algo:describe:bipartite} consists of $\eta$ rounds, this leads us to \Cref{th:bipartite:sparsification}. 
+
+%We start by introducing the notion of a {\bf good batch} of uncolored edges, which plays a crucial role in our deterministic algorithm.
+
+
+
+At any stage during a round $k \in [\eta]$, we say that a set $B \subseteq U^\star \setminus (U_1 \cup \cdots \cup U_k)$ of edges  is a {\bf batch} iff there exist two {\em distinct} indices $i, j \in [2\eta]$ such that every edge $e \in B$ is of type $C_i \times C_j$. The {\bf size} of the batch is given by $|B|$. We say that the batch is {\bf good} iff every edge $e \in B$ is good. Our deterministic implementation of a given round $k \in [\eta]$ is based on three key insights. 
+
+
+The first insight is summarized in \Cref{cl:good:batch:bipartite}, which guarantees that at any point in time during round $k \in [\eta]$, either (i) there exist $\Omega(\lambda)$ uncolored edges that are of uniform types, or (ii) there exists a good batch of $\Omega(\lambda/\eta^2)$ edges.  Under case (i), these $\Omega(\lambda)$ uncolored edges of uniform types are already social, and so we simply terminate the algorithm at this point. Thus, from now on we assume  the existence of a good batch $B$ of $\Omega(\lambda/\eta^2)$ uncolored edges.
+
+The second insight is summarized in \Cref{cl:deterministic:bipartite:1}, which shows that we can compute the set of good edges (say) $U^{(g)} \subseteq U^\star \setminus (U_1 \cup \cdots \cup U_k)$ in deterministic $\tilde{O}(m)$ time. Once we have computed the set $U^{(g)}$, we  explicitly scan through the edges in $U^{(g)}$ to identify the largest good batch $B \subseteq U^{(g)}$. From the preceding discussion, we are guaranteed that $|B| = \Omega(\lambda/\eta^2)$. So, we have managed to identify a good batch $B$ of $\Omega(\lambda/\eta^2)$ edges in deterministic $\tilde{O}(m)$ time. 
+
+To appreciate the third insight, consider any edge $e = (u, v) \in B$. Since $B$ is a good batch, the edge $e$ is good and has a type that is {\em not} aligned. Accordingly, if we flip the two alternating paths $P_u(e)$ and $P_v(e)$, then the edge $e$ would become of type $C_{2k-1} \times C_{2k}$ and get added to the set $U_k$, without damaging any existing edge in $U_1 \cup \cdots \cup U_k$. Let us refer to $P_u(e)$ and $P_v(e)$ as the {\bf characteristic alternating paths} of the edge $e$. We also say that $P_u(e)$ and $P_v(e)$ are {\bf characteristic alternating paths of the batch $B$} (since $e \in B$). Now, \Cref{cl:batch:flip:bipartite} and \Cref{cl:batch:flip:bipartite:101} allow us to conclude that the types of any two characteristic alternating paths of $B$ are either equal or mutually disjoint. Since the edges in $B \subseteq U$ form a matching (see \Cref{th:bipartite:sparsification}), this has the following implications: We can {\em simultaneously}\footnote{When we say that we can flip these paths \emph{simultaneously}, we mean that we can flip them in any arbitrary order and still have the same effect on the coloring.} flip all the characteristic alternating paths of $B$, without damaging any existing edge in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$. Once we flip these paths, {\em all} the edges in $B$ get added to the set $U_k$. Furthermore, the time taken to perform this operation is proportional (up to polylogarithmic factors) to the total length of the characteristic alternating paths (summed over all the edges in $B$);  this, in turn, is at most $O(m)$ as per \Cref{cl:iteration:bipartite:0}.
+
+To summarize, what we have described above is a deterministic procedure that runs in $\tilde{O}(m)$ time, and performs the following task: It adds $\Omega(\lambda/\eta^2)$ edges to the set $U_k$, without damaging any existing edge in $U_1 \cup \cdots \cup U_k$. Thus, we can implement round $k \in [\eta]$ by repeating this procedure $O(\eta)$ times (see \Cref{inv:round:bipartite}). In other words, there is a deterministic procedure for implementing a given round in $\tilde{O}(m \cdot \text{poly}(\eta))$ time. This implies \Cref{th:bipartite:sparsification}, since the  algorithm from \Cref{sec:algo:describe:bipartite} consists of $\eta$ rounds.
+
+\begin{claim}
+\label{cl:good:batch:bipartite}
+At any stage during a round $k \in [\eta]$, let $\hat{U}_{\texttt{uni}}$ denote the set of  edges in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$ that are of uniform types. Then, either $|\hat{U}_{\texttt{uni}}| = \Omega(\lambda)$, or there exists a good batch $B \subseteq U^\star \setminus (U_1 \cup  \cdots \cup U_k)$ consisting of $\Omega(\lambda/\eta^2)$  edges. 
+\end{claim}
+
+\begin{proof}
+Fix a sufficiently large absolute constant $\kappa > 1$. If $|\hat{U}_{\texttt{uni}}| \geq \lambda/\kappa$, then the claim clearly holds. For the rest of the proof, we assume that $|\hat{U}_{\texttt{uni}}| < \lambda/\kappa$. By \Cref{obs:size:bipartite} and \Cref{cl:iteration:bipartite:1}, there are $\Omega(\lambda)$ good edges in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$. Since $\kappa$ is a sufficiently large constant and $|\hat{U}_{\texttt{uni}}| < \lambda/\kappa$, there exists a set $S \subseteq U^\star \setminus (U_1 \cup \cdots \cup U_k)$ of $\Omega(\lambda)$ good edges that are {\em not} uniform. This set $S$ is partitioned into a collection of good batches. The total number of such batches is at most $O(\eta^2)$, since each batch is defined by two distinct indices $i, j \in [2\eta]$. Hence, by a simple averaging argument, there must exist a good batch $B$ of size $\Omega(\lambda/\eta^2)$. 
+\end{proof}
+
+
+\begin{claim}
+\label{cl:deterministic:bipartite:1}
+At any stage during a round $k \in [\eta]$, we can compute the set of good edges in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$ in deterministic $\tilde{O}(m)$ time.
+\end{claim}
+
+\begin{proof}
+We scan through all the edges in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$, and for each such edge, we check whether it is good or bad. Consider any edge $e = (u, v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$, and let $u$ (resp.~$v$) be its left (resp.~right) endpoint.  To check whether $e$ is good or bad, all we need to do is traverse the two alternating paths $P_u(e)$ and $P_v(e)$, and confirm whether flipping any of these paths damages some edge in $U^\star \setminus (U_1 \cup \cdots \cup U_k)$. If we use appropriate supporting data structures, then the time taken to implement this step is dominated by the total lengths of the alternating paths $P_u(e)$ and $P_v(e)$. Thus, upto a polylogarithmic factor, the time complexity of the entire procedure is proportional to $\sum_{P \in \mathcal{P}_{\texttt{left}} \cup \mathcal{P}_{\texttt{right}}} |P| = O(m)$, as per \Cref{cl:iteration:bipartite:0}.
+\end{proof}
+
+
+
+
+
+\begin{claim}
+\label{cl:batch:flip:bipartite} At any stage during a round $k \in [\eta]$, let $B \subseteq U^\star \setminus (U_1 \cup \cdots \cup U_k)$ be a batch of edges, such that every edge in $B$ is of type $C_i \times C_j$, for $i, j \in [2\eta]$, $i \neq j$. Consider any two distinct edges $e = (u, v) \in B$ and $e' = (u', v') \in B$, and any two vertices $x\in \{u, v\}$ and $x' \in \{u', v'\}$. Let $\tau$ and $\tau'$ respectively denote the types of the alternating paths $P_x(e)$ and $P_{x'}(e')$. 
+
+Then, it must necessarily be the case that either $\tau = \tau'$ or $\tau \cap \tau' = \emptyset$.
+\end{claim}
+
+\begin{proof}
+Let $\{\alpha, \beta\}$ be the type of the edge $e = (u, v)$, with $\alpha \in \miss_\chi(u) \cap C_i$ and $\beta \in \miss_\chi(v) \cap C_j$. Similarly, let $\{\alpha', \beta'\}$ be the type of the edge $e' = (u', v')$, with $\alpha' \in \miss_\chi(u') \cap C_i$ and $\beta' \in \miss_\chi(v') \cap C_j$. W.l.o.g., suppose that $i < j$, i.e., $u$ and $u'$ (resp.~$v$ and $v'$) are the left (resp.~right) endpoints of $e$ and $e$. As in \Cref{sec:algo:describe:bipartite}, we focus on the most non-trivial scenario, where $\{i, j\} \cap \{2k-1, 2k\} = \emptyset$. Now, consider four possible cases.
+
+\medskip
+\noindent {\em Case 1: $x = u$ and $x' = u'$.} Here, both the types $\tau$ and $\tau'$ are $(2k-1)$-relevant. Specifically, we have $\tau = \{ \alpha, \phi_{i \to (2k-1)}(\alpha)\}$ and $\tau' = \{ \alpha', \phi_{i \to (2k-1)}(\alpha')\}$. Since $\phi_{i \to (2k-1)} : C_i \longrightarrow C_{2k-1}$ is a one-to-one mapping, we conclude that either $\tau = \tau'$ or $\tau \cap \tau' = \emptyset$.
+
+\medskip
+\noindent {\em Case 2: $x = v$ and $x' = v'$.} Here, both the types $\tau$ and $\tau'$ are $(2k)$-relevant, and the argument is analogous to the one in Case 1. 
+
+\medskip
+\noindent {\em Case 3: $x = u$ and $x' = v'$.} Here, the type $\tau$ is $(2k-1)$-relevant and the type $\tau'$ is $(2k)$-relevant. Specifically, we have $\tau \in C_i \times C_{2k-1}$ and $\tau' \in C_j \times C_{2k}$. Since $i \neq j$, we conclude that $\tau \cap \tau' = \emptyset$.
+
+\medskip
+\noindent {\em Case 4: $x = v$ and $x' = u'$.} Here, the type $\tau$ is $(2k)$-relevant and the type $\tau'$ is $(2k-1)$-relevant, and the argument is analogous to the one in Case 3.
+
+\medskip
+To summarize, from the above four cases, we infer that either $\tau = \tau'$ or $\tau \cap \tau' = \emptyset$.
+\end{proof}
+
+\begin{claim}
+\label{cl:batch:flip:bipartite:101} At any stage during a round $k \in [\eta]$, consider an edge $e = (u, v) \in U^\star \setminus (U_1 \cup \cdots \cup U_k)$ whose type is {\em not}  aligned. Let $\tau$ and $\tau'$ respectively denote the types of the alternating paths $P_u(e)$ and $P_v(e)$. Then, it must necessarily be the case that  $\tau \cap \tau' = \emptyset$.
+\end{claim}
+
+\begin{proof}
+Let $\{ \alpha, \beta\}$ be the type of the edge $e = (u, v)$, where $\alpha \in \miss_\chi(u) \cap C_i$, $\beta \in \miss_\chi(v) \cap C_j$, and $i \neq j$. W.l.o.g., suppose that $i < j$. As in \Cref{sec:algo:describe:bipartite}, we consider the most nontrivial scenario, where $\{i, j\} \cap \{2k-1, 2k\} = \emptyset$. Now, it is easy to verify that $\tau \in C_i \times C_{2k-1}$ and $\tau' \in C_j \times C_{2k}$. Since $i \neq j$, we get $\tau \cap \tau' = \emptyset$.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\iffalse
+
+\newpage
+ 
+
+
+
+\newpage
+
+\fi
+
+

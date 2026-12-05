@@ -1,0 +1,76 @@
+\section{Introduction}
+
+Let $G = (V, E)$ be a simple and undirected $n$-vertex $m$-edge graph with maximum degree $\Delta$. A {\em proper $\mu$-edge coloring} (shortly, $\mu$-coloring) $\chi : E \rightarrow \{1, 2, \ldots, \mu\}$ of $G$,
+for an integer parameter $\mu \in \mathbb{N}^+$, is an assignment of colors $\chi(e)$ to each edge $e \in E$, where no two adjacent edges receive the same color.
+Since the colors of all edges incident on each vertex must be distinct, any proper edge coloring requires at least $\Delta$ different colors. While $\Delta$ colors always suffice in bipartite graphs, some graphs (e.g.,  the triangle) require more than $\Delta$ colors. Vizing's Theorem asserts that $\Delta+1$ colors are always sufficient~\cite{Vizing}. Furthermore, even for small values of $\Delta$, the problem of determining whether $\Delta$ colors suffice is NP-hard~\cite{holyer1981np}.
+The focus of this work is on the {\bf deterministic} time complexity of $(\Delta+1)$-coloring in {\em general} graphs. 
+
+Vizing's original proof is easily translated to a deterministic $O(mn)$ time algorithm. This deterministic time bound was improved to $\tilde{O}(m\sqrt{n})$ in the 1980s, independently by \cite{arjomandi1982efficient} and \cite{gabow1985algorithms} (more recently~\cite{sinnamon2019fast} proved that the algorithm of~\cite{gabow1985algorithms} in fact achieves a clean $O(m\sqrt{n})$ time).
+In {\em bipartite} graphs, deterministic near-linear time algorithms (even for $\Delta$-coloring) are known since the 80s  \cite{cole1982edge,combinatorica/ColeOS01,alon2003simple,goel2010perfect}. 
+However, in general graphs, the problem is much more challenging. 
+Allowing {\em randomization}, a sequence of recent papers \cite{sinnamon2019fast,
+BhattacharyaCCSZ24,Assadi24,BhattacharyaCSZ24,ABBC2025}  improved the longstanding time bound of $\tilde O(m\sqrt{n})$, culminating in the randomized near-linear time $(\Delta+1)$-coloring algorithm of~\cite{ABBC2025} (we discuss these papers in more detail below).
+Nonetheless, the following fundamental question remains open: 
+
+\begin{wrapper}
+Can the {\bf deterministic} time complexity of $(\Delta+1)$-coloring in {\bf general} graphs be reduced below the bound of $\tilde O(m\sqrt{n})$ barrier?
+\end{wrapper}
+
+
+
+
+In this paper, we present a deterministic almost-linear time $(\Delta+1)$-coloring algorithm. 
+
+
+\begin{theorem} \label{thm:main:1}
+    There is a deterministic algorithm that, for any  $n$-vertex $m$-edge graph $G = (V, E)$ with maximum degree $\Delta$, computes a $(\Delta + 1)$-coloring of $G$ in $m \cdot 2^{O(\sqrt{\log \Delta})} \cdot \log n = m^{1+o(1)}$  time.
+\end{theorem}
+
+All recent randomized edge coloring algorithms that break the $\tilde{O}(m\sqrt{n})$ bound rely crucially on some form of a {\em sublinear time} algorithm or subroutine. For example, the algorithms in~\cite{BhattacharyaCCSZ24,BhattacharyaCSZ24,ABBC2025} use randomization to find one or many color-alternating paths in $\tilde{O}(n)$ time, and the algorithm of \cite{Assadi24} iteratively finds large matchings in $\tilde{O}(n)$ time. 
+While sublinear time algorithms are a very powerful tool for designing randomized algorithms, they are almost always impossible to de-randomize. 
+
+Our algorithm in~\Cref{thm:main:1} builds on the framework of \cite{ABBC2025} and de-randomizes their main ``color type reduction'' technique, by crucially replacing their sublinear time subroutine with a new ``gradual sparsification approach'' that we introduce in this paper. At a high level, this algorithm is considerably slower and runs in almost-linear time---compared to the sublinear (namely, $O(m/\Delta)$) time guarantee of its counterpart in~\cite{ABBC2025}---but can instead apply the required ``type reduction'' to an almost constant fraction of the graph---as opposed to only $\Theta(1/\Delta)$ fraction in~\cite{ABBC2025}. We elaborate more on our techniques as well as a technical comparison with prior work in~\Cref{sec:tech overview}. 
+
+
+\iffalse
+\noindent
+{\bf Remarks:}  
+\vspace{-5pt}
+
+\fi
+
+\subsection{Previous Work}
+\subsubsection{Recent Randomized Algorithms}
+
+As mentioned, the state-of-the-art deterministic runtime for $(\Delta+1)$-coloring is $O(m\sqrt{n})$ due to~\cite{sinnamon2019fast}, which provides a more careful 
+analysis of the $\tilde{O}(m\sqrt{n})$ time algorithm of~\cite{gabow1985algorithms} (see also~\cite{arjomandi1982efficient}). Moreover,~\cite{sinnamon2019fast} also presented a much simpler randomized algorithm with the same $O(m\sqrt{n})$ runtime that succeeds with
+(exponentially) high probability. The first polynomial improvement over this longstanding $\tilde{O}(m\sqrt{n})$ time bound was obtained in two independent works \cite{Assadi24} and
+\cite{BhattacharyaCCSZ24}, presenting two randomized algorithms with the incomparable time bounds of $\tilde{O}(n^2)$ 
+and $\tilde{O}(mn^{1/3})$, respectively. 
+In a follow-up work, the $\tilde{O}(mn^{1/3})$ randomized time bound of~\cite{BhattacharyaCCSZ24} was improved to $\tilde{O}(mn^{1/4})$ time in \cite{BhattacharyaCSZ24}. 
+Finally, a randomized near-linear time algorithm was presented in \cite{ABBC2025}; more specifically, the algorithm of \cite{ABBC2025} achieves a time bound of $O(m \log \Delta)$ with high probability.
+\iffalse
+\footnote
+\fi
+
+
+\subsubsection{Other Related Work}
+
+There is a growing body of work on fast algorithms {for edge coloring} that use more than $\Delta + 1$ colors. A simple \emph{randomized} near-linear time algorithm that uses $\Delta+\tilde{O}(\sqrt{\Delta})$ colors
+was given already in the 80s  \cite{karloff1987efficient}. More recently,~\cite{Assadi24} improved these bounds to a $\Delta + O(\log{n})$ coloring in $O(m\log{\Delta})$ expected time. There are also recent algorithms that run in near-linear (and sometimes linear) time for $(1+\epsilon)\Delta$-coloring~\cite{duan2019dynamic,BhattacharyaCPS24,elkin2024deterministic,bernshteyn2024linear,dhawan2024simple}, for a constant $\epsilon \in (0,1)$; while the algorithm of  \cite{elkin2024deterministic} is deterministic, all the others are randomized. 
+
+The edge coloring problem has also been studied extensively in restricted graph classes. As mentioned, in bipartite graphs, a $\Delta$-coloring can be computed deterministically in $\tilde{O}(m)$ time~\cite{cole1982edge,combinatorica/ColeOS01,alon2003simple,goel2010perfect}; in particular, a deterministic time bound of $O(m \log \Delta)$ was achieved in \cite{combinatorica/ColeOS01}. In bounded degree graphs, one can deterministically compute a $(\Delta+1)$-coloring in $\tilde{O}(m \Delta)$ time \cite{gabow1985algorithms}, and a randomized algorithm generalizing this result for
+bounded arboricity graphs was given in~\cite{BhattacharyaCPS24b}; refer also to \cite{BhattacharyaCPS24c,ChristiansenRV24,Kowalik24} for additional recent deterministic and randomized algorithms on edge coloring in bounded arboricity graphs.
+There are also works on edge coloring in subfamilies of bounded arboricity graphs, and in
+particular in bounded tree-width graphs,
+planar graphs  and bounded genus graphs~\cite{chrobak1989fast,chrobak1990improved,cole2008new}. 
+
+Furthermore, edge coloring has been studied extensively and intensively in various computational models over the past few years, including the dynamic setting~\cite{BarenboimM17,BhattacharyaCHN18,duan2019dynamic,Christiansen23,BhattacharyaCPS24,Christiansen24}, distributed computing ~\cite{panconesi2001some,elkin20142delta,fischer2017deterministic,ghaffari2018deterministic,GrebikP20,balliu2022distributed,ChangHLPU20,Bernshteyn22,Christiansen23,Davies23},
+online algorithms ~\cite{CohenPW19,BhattacharyaGW21,SaberiW21,KulkarniLSST22,BilkstadSVW24,BlikstadOnline2025,dudeja2024randomizedgreedyonlineedge}, streaming algorithms ~\cite{BehnezhadDHKS19,behnezhad2023streaming,chechik2023streaming,ghosh2023low}, and sampling algorithms \cite{abdolazimi2022matrix,wang2024sampling,chen2025decay}.
+
+
+
+%\medskip
+%\noindent \textbf
+\subsection{Organization} 
+In Section \ref{sec:tech overview} we provide a detailed technical overview of our work, which also includes comparison with previous work. In \Cref{sec:prelim} we give the necessary notation and preliminaries. In \Cref{sec:main} we demonstrate how our main result relies on three subroutines; we state three lemmas that describe the behaviour of these subroutines and use them to prove \Cref{thm:main:1}. The rest of the paper is devoted to presenting these subroutines and formally analyzing them by proving these lemmas.

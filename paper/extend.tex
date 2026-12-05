@@ -1,0 +1,84 @@
+\section{The Algorithm $\Extend$ (Proof of \Cref{lem:extend})}\label{sec:extend}
+
+In this section, we describe and analyze the subroutine $\Amplify$, proving \Cref{lem:extend}, which we restate below.
+
+\extendcolor*
+
+\iffalse
+\begin{lemma}[\Cref{lem:extend} Restated]\label{lem:extend:2}
+    Given a graph $G$, a partial $\mu$-coloring $\chi$ of $G$ with colors $C$, a separable collection $\U$ of size $\lambda$, and an integer $\eta \geq 10$, the algorithm $\Extend$ extends the coloring $\chi$ to at least $\lambda / 100^{(\log \mu / \log \eta) + 1}$ uncolored edges.
+    Furthermore, the algorithm is deterministic and runs in time $O(m \eta^4 \log^2 (\mu) / \log (\eta))$.
+\end{lemma}
+\fi
+
+\subsection{The Algorithm $\Extend$}
+Let $G$ be a graph, $\chi : E(G) \longrightarrow C \cup \{\bot\}$ be a partial $\mu$-coloring of $G$, $\U$ a separable collection of size $\lambda$, and $\eta \geq 10$ an integer.
+% If $\eta < 10$, we can apply \Cref{lem:Sinnamon} to extend the coloring $\chi$ to all of the edges in $U$ in $\tilde O(m \Delta^2) = \tilde O(m \cdot 2^{O(1 / \epsilon)})$ time. Thus, we can assume that $\eta \geq 10$.
+The algorithm $\Extend$ is recursive;
+given input $(G, \chi, \U, \eta)$, the algorithm does the following:
+
+\medskip
+\noindent \textbf{Base Case:} \fix{If $\U = \emptyset$, the algorithm returns $\chi$ immediately in $O(1)$ time. Otherwise, if}\del{If} $\mu \leq 10\eta$, the algorithm calls $\Small(G, \chi, \U)$ to extend the coloring $\chi$ to at least $\lambda/100$ uncolored edges.\fixnote{fix:extend-empty}{Without an early return when $\U = \emptyset$, the recursion branches into all $\eta$ subproblems down to $\mu \leq 10\eta$ and visits $\Omega(\mu/\eta)$ nodes, each taking at least one step. On an instance with one u-fan ($m = 2$) and $\mu = 2^{100}$, this violates the $O(m \eta^4 \log^2(\mu)/\log(\eta))$ bound of \Cref{lem:extend}, which has no linear dependence on $\mu$. Returning immediately when $\U = \emptyset$ bounds each empty call by $O(1)$ time, which is charged to its non-empty parent and restores the claimed running time.}
+
+\medskip
+\noindent \textbf{Recursive Case:} Otherwise, if $\mu > 10\eta$, the algorithm calls $\Amplify(G, \chi, \U, \eta)$, which (by \Cref{lem:key}) modifies $\chi$ and $\U$ (without changing which edges are colored), and constructs disjoint subsets of colors $\mathcal C_1,\dots, \mathcal C_\eta \subseteq C$ with the following properties:
+% and a coloring $\hat \chi$ of $G$ with the following properties:
+\begin{enumerate}
+    % \item An edge is uncolored w.r.t.~$\chi$ if and only if it is uncolored w.r.t.~$\hat \chi$.
+    \item For all $k \in [\eta]$, we have that $|{\C_k}| \leq \mu / \eta$.
+    \item The u-fans in $\U$ have types in $\bigcup_{k=1}^\eta (\C_k \times \C_k)$ and $|{\U}| \geq \lambda/100$.
+\end{enumerate}
+The algorithm then uses the coloring $\chi$ and the subsets $\{\mathcal C_k\}_{k \in [\eta]}$ to compute the following subgraphs of $G$: For each $k \in [\eta]$, let $\U_k \subseteq \U$ be the subset of u-fans in $\U$ with a type in $\mathcal C_k \times \mathcal C_k$.
+% Note that, since $\U$ is a separable collection, $\U_k$ is also a separable collection. 
+We then define a set of edges $E_k := \chi^{-1}(\mathcal C_k) \cup E(\U_k)$, i.e.~$E_k$ is the set of all colored edges with colors in $\C_k$ and uncolored edges contained in the u-fans in $\U$ that have a type in $\C_k \times \C_k$,
+and let $G_k := (V, E_k)$ be the subgraph of $G$ containing these edges.
+We emphasize that the subgraphs $\{G_k\}_{k \in [\eta]}$ are all edge-disjoint, which enables to proceed recursively on all of them `in parallel' (without any possible conflicts).
+We define $\chi_k : E_k \longrightarrow \mathcal C_k \cup \{\bot\}$ to be the coloring of the graph $G_k$ obtained by restricting the coloring $\chi$ to the edges in $E_k$. We also define $E_{\eta + 1} := E(G) \setminus (E_1 \cup \dots \cup E_{\eta})$ and $\chi_{\eta + 1} : E_{\eta + 1} \longrightarrow ( \mathcal C \setminus \bigcup_{i=1}^\eta \mathcal C_i ) \cup \{\bot\}$ to be the coloring obtained by restricting the coloring $\chi$ to the edges in $E_{\eta + 1}$.
+
+
+For each $k \in [\eta]$, the algorithm calls $\Extend(G_k, \chi_k, \U_k, \eta)$, which modifies the coloring $\chi_k$.
+Finally, we set $\chi$ to be the union of the colorings $\chi_1,\dots, \chi_{\eta + 1}$. 
+
+
+
+\subsection{Analysis of $\Extend$}
+
+We prove \Cref{lem:extend} by induction on the value of $$\Depth(\mu, \eta) := \max (\lceil \log_\eta(\mu / (10 \eta)) \rceil,0) \leq (\log \mu / \log \eta) + 1.$$
+More specifically, we show that the algorithm extends the coloring $\chi$ to at least $\lambda/100^{\Depth(\mu, \eta) + 1}$ edges in $O(m \eta^4 \log(\mu) \cdot (\Depth(\mu, \eta) + 1))$ time.
+Note that the value $\Depth(\mu, \eta)$ is an upper bound on the depth of the recursion tree of an instance: since the recursion bottoms when $\mu \le 10\eta$, we have $\mu/\eta^d \le 10\eta$, where $d$ is the recursion depth.
+
+We first note that, \fix{if $\U = \emptyset$, the algorithm returns $\chi$ in $O(1)$ time and trivially extends $\chi$ to $\lambda = 0$ edges. Otherwise, }if $\mu \leq 10 \eta$, the algorithm uses $\Small$ to extend the coloring $\chi$ of $G$ to at least $\lambda/100$ uncolored edges. It follows from \Cref{lem:Sinnamon} that the time it takes to compute this coloring is $O(m \mu^2 \log \eta) = O(m \eta^2 \log \mu)$. Furthermore, this is the base case of the induction and $\Depth(\mu, \eta) = 0$. 
+Thus, \Cref{lem:extend} holds whenever $\mu \leq 10 \eta$.
+
+For the induction step, suppose that \Cref{lem:extend} holds whenever $\Depth \leq L$ for some integer $L \geq 0$ and that $\Depth(\mu, \eta) = L + 1$.
+In this case, the algorithm uses the subroutine $\Amplify$ to modify the coloring $\chi$ and the separable collection $\U$. Let $\tilde \chi$ and $\tilde \U$ denote the state of the coloring $\chi$ and the separable collection $\U$ after calling $\Amplify(G, \chi, \U, \eta)$. 
+The algorithm then splits the instance $(G, \tilde \chi, \tilde \U, \eta)$ into subproblems $\{(G_k, \tilde \chi_k, {\tilde \U}_k, \eta)\}_{k \in [\eta]}$ 
+and recurses on each of these subproblems to modify the colorings $\{\tilde \chi_k\}_{k \in [\eta]}$. Let $\chi^\star_k$ denote the state of the coloring $\tilde \chi_k$ after calling $\Extend(G_k, \tilde \chi_k, {\tilde \U}_k, \eta)$, and let $\chi^\star_{\eta + 1}$ denote the restriction of the coloring $\tilde \chi$ to the edges that are not contained in any $G_k$.
+The solution returned by the algorithm is the union of the colorings $\chi^\star_1, \dots, \chi^\star_{\eta + 1}$, which we denote by $\chi^\star$.
+% $(G, \chi, U, \eta)$ into subproblems $\{(G_i, \tilde \chi_i, U_i, \eta)\}_{i \in [\eta]}$ and then recurses on each of these subproblems to obtain colorings $\{\chi^\star_i\}_{i \in [\eta]}$.
+% To see that these subproblems are all feasible, we need to show that, for each $k \in [\eta]$, the $|\mathcal C_k|$-coloring $\tilde \chi_i$ satisfies the condition that $\Delta(G_i) \leq |C_i|$. 
+
+The following claim shows that these subproblems are all feasible.
+
+\begin{claim}\label{claim:feasible sp}
+    % For each $i \in [\eta]$, we have that $\Delta(G_i) \leq |C_i|$.
+    Each of the subproblems in $\{(G_k, \tilde \chi_k, {\tilde \U}_k, \eta)\}_{k \in [\eta]}$ is a valid instance. Moreover, the subgraphs corresponding to these $\eta$ subproblems are edge-disjoint, and thus any color (re)assignments done for one subproblem have no effect on the other subproblems.
+\end{claim}
+
+\begin{proof}
+    % Given a vertex $u \in V$, the edges in $E_i$ incident on $u$ either have colors in $C_i$ w.r.t.~$\hat \chi$ or are uncolored and have a type in $C_i \times C_i$. Thus, $\deg_{G_i}(u) \leq |C_i|$.
+    Since $\tilde \chi_k$ is the restriction of $\tilde \chi$ to $G_k$, it follows from the definition of $G_k$ that $\tilde \chi_k$ is a coloring of $G_k$ with colors $\mathcal C_k$. Since $\tilde \U_k \subseteq \tilde \U$ is a subset of a separable collection, it is a separable collection itself. Furthermore, the edges of each u-fan in $\tilde \U_k$ are contained in $G_k$, and for each u-fan $\f \in \tilde \U_k$, we have that $\tau(\f) \subseteq \C_k$. It follows immediately from the definition of the subgraphs $G_k$ that they are edge-disjoint.
+\end{proof}
+
+Since $|\mathcal C_k| \leq \mu / \eta$ for each $k \in [\eta]$ and $\Depth(\mu / \eta, \eta) \leq \Depth(\mu, \eta) - 1 = L$, it follows by \Cref{claim:feasible sp} and the induction hypothesis that, for each $k \in [\eta]$, the coloring $\chi^\star_k$ has at least $|\tilde \U_k| \cdot 100^{-L}$ more colored edges than $\tilde \chi_k$.
+By \Cref{lem:key}, we know that $\tilde \U = \bigcup_{k=1}^\eta \tilde \U_k$.
+Since the domains of the colorings $\{\chi^\star_k\}_{k \in [\eta + 1]}$ partition the edge set of $G$ and the colors used by these colorings partition the set of colors $C$ used by $\chi$, it follows that the union of these colorings $\chi^\star$ is a partial coloring that assigns colors to 
+% (i) every edge that is colored by $\hat \chi$, which are exactly the edges that are colored by $\chi$ by \Cref{lem:key}, and (ii) 
+at least
+$$\sum_{k=1}^\eta |{\tilde \U}_k| \cdot  100^{-L} = |\tilde \U| \cdot  100^{-L} \geq |{\U}| \cdot 100^{-(L+1)}$$
+more edges than $\chi$, where the second inequality follows from the fact that we have $|{\tilde\U}| \geq |{\U}|/100$ by \Cref{lem:key}. Thus, the coloring $\chi^\star$ has the required properties.
+
+To bound the running time of the algorithm, we can observe that, for each $\ell$, the total running time at the $\ell^{th}$
+level of the recursion tree is $O(m \eta^4 \log \mu)$ \fix{(plus $O(1)$ if $\U = \emptyset$ at the root)}.
+To see why this is the case, note that \fix{every recursive call with $\U' = \emptyset$ returns in $O(1)$ time, which we charge to its non-empty parent (at most $O(\eta)$ per parent, absorbed into $O(m'\eta^4)$ since every non-empty instance contains a u-fan and hence has $m' \geq 2$ edges). For the non-empty subproblems, }the subgraphs in each branch of the $\ell^{th}$ level of the recursion tree are edge-disjoint by \Cref{claim:feasible sp}, and further note that the running time at any level other than the bottom level of the recursion is dominated by the time taken to handle the calls to $\Amplify$. Given any such subgraph with $m'$ edges, the time taken to handle the corresponding call to $\Amplify$ is $O(m'\eta^4 \log \mu)$ by \Cref{lem:key}. Due to the edge-disjointness of these subgraphs, summing over all these subgraphs yields a total running time of $O(m \eta^4 \log \mu)$ at this level. Similarly, the running time at the bottom level of the recursion is dominated by the time taken to handle calls to $\Small$, which by \Cref{lem:Sinnamon} gives rise to a runtime of $O (m \eta^2 \log \mu)$.
+Since the depth of the recursion tree is $\Depth(\mu, \eta) = O(\log \mu / \log \eta)$, the desired running time follows.

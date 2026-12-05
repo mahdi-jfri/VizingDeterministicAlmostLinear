@@ -1,0 +1,241 @@
+% Corrected copy of arXiv:2510.12619v2 (CC BY 4.0). The changes are marked; see about.tex.
+\documentclass[11pt]{article}
+
+% packages
+\usepackage[utf8]{inputenc}
+
+\usepackage[ruled,vlined,linesnumbered,noend]{algorithm2e}
+% \SetKwInOut{Parameter}{Parameters}
+\newcommand {\ignore} [1] {}
+\usepackage{amsthm}
+% thmtools is loaded after the theorems below: with the LaTeX of TeX Live 2026, thmtools 0.76
+% loaded before them stops \newtheorem{lemma}[theorem] with "\c@lemma already defined".
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumerate}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{dsfont}
+\usepackage{booktabs} 
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage[shortlabels]{enumitem}
+\usepackage{tablefootnote}
+% \usepackage{tocloft}
+
+\usepackage[dvipsnames]{xcolor}
+\definecolor{ForestGreen}{rgb}{0.1333,0.5451,0.1333}
+\definecolor{DarkRed}{rgb}{0.65,0,0}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=DarkRed,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=ForestGreen,
+    linktocpage=true,
+    pagebackref=true,
+    bookmarks=true,
+    bookmarksopen=true,
+    bookmarksnumbered=true
+}
+
+\usepackage{cleveref}
+
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{tikz-cd}
+\usetikzlibrary{positioning}
+\usetikzlibrary{decorations.pathmorphing}
+
+\usepackage[normalem]{ulem}
+
+\newenvironment{wrapper}[1]
+{
+%	\smallskip
+	\begin{center}
+		\begin{minipage}{\linewidth}
+			\begin{mdframed}[hidealllines=true, backgroundcolor=gray!20, leftmargin=0cm,innerleftmargin=0.4cm,innerrightmargin=0.4cm,innertopmargin=0.4cm,innerbottommargin=0.4cm,roundcorner=3pt]
+				#1}
+			{\end{mdframed}
+		\end{minipage}
+	\end{center}
+%	\smallskip
+}
+
+\newcommand{\tianyi}[1]{{\color{orange}\textbf{Tianyi}: #1}}
+\newcommand{\sayan}[1]{{\color{blue}\textbf{Sayan}: #1}}
+\newcommand{\shay}[1]{{\color{violet}\textbf{Shay}: #1}}
+\newcommand{\martin}[1]{{\color{red}\textbf{Martin}: #1}}
+\newcommand{\soheil}[1]{{\color{purple}\textbf{Soheil}: #1}}
+
+
+\newcommand{\brac}[1]{\left(#1\right)}
+\newcommand{\miss}{\mathsf{miss}}
+\newcommand{\clr}{\mathsf{clr}}
+\newcommand{\clrs}{\mathsf{clrs}}
+\newcommand{\lst}{\mathsf{lst}}
+\newcommand{\ds}{\mathcal{D}}
+\newcommand{\br}{\mathsf{br}}
+\newcommand{\paths}{\mathcal{P}}
+
+\newcommand{\Vizing}{\textnormal{\textsf{Vizing}}}
+\newcommand{\TVizing}{\textnormal{\textsf{TruncatedVizing}}}
+\newcommand{\VizingF}{\textnormal{\textsf{VizingFan}}}
+
+
+\newcommand{\ExpandStar}{\textnormal{\texttt{Expand-Stars}}}
+\newcommand{\MakeColor}{\textnormal{\texttt{Make-Colorful}}}
+
+\newcommand{\Amplify}{\textnormal{\texttt{Sparsify-Types}}}
+\newcommand{\Extend}{\textnormal{\texttt{Extend-Coloring}}}
+\newcommand{\Small}{\textnormal{\texttt{Color-Small}}}
+\newcommand{\Modify}{\textnormal{\texttt{Modify-Type}}}
+\newcommand{\Compute}{\textnormal{\texttt{Compute-Paths}}}
+\newcommand{\ModifyB}{\textnormal{\texttt{Modify-Types}}}
+\newcommand{\Flip}{\textnormal{\texttt{Flip-Path}}}
+
+\newcommand{\Depth}{\textnormal{\texttt{depth}}}
+\DeclareMathOperator*{\U}{\mathcal U}
+\DeclareMathOperator*{\C}{\mathcal C}
+\DeclareMathOperator*{\E}{\mathcal E}
+\DeclareMathOperator*{\f}{\boldsymbol{f}}
+\DeclareMathOperator*{\e}{\boldsymbol{e}}
+\DeclareMathOperator*{\g}{\boldsymbol{g}}
+
+
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+
+\DeclareMathAlphabet{\mathmybb}{U}{bbold}{m}{n}
+\newcommand{\1}{\mathmybb{1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+% \theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newtheorem{invariant}[theorem]{Invariant}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{claim}[theorem]{Claim}
+\usepackage{thmtools}
+
+\DeclareMathOperator*{\poly}{poly}
+\DeclareMathOperator*{\polylog}{polylog}
+\DeclareMathOperator*{\rank}{rank}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\matr}[2]{#1 \, | \, #2}
+
+\DeclareMathOperator*{\s}{\boldsymbol{S}}
+
+\setlength{\parskip}{3pt}
+
+\title{
+% Deterministic $(\Delta + 1)$-Edge Coloring in Almost-Linear Time
+Vizing’s Theorem in Deterministic Almost-Linear Time
+}
+
+\author{}
+
+
+\author{
+Sepehr Assadi\thanks{University of Waterloo, \texttt{sepehr@assadi.info}}
+\and
+Soheil Behnezhad\thanks{Northeastern University, \texttt{s.behnezhad@northeastern.edu}}
+\and
+Sayan Bhattacharya\thanks{University of Warwick, \texttt{s.bhattacharya@warwick.ac.uk}}
+\and 
+Mart\'in Costa\thanks{University of Warwick, \texttt{martin.costa@warwick.ac.uk}}
+\and 
+Shay Solomon\thanks{Tel Aviv University, \texttt{solo.shay@gmail.com}} \and 
+Tianyi Zhang\thanks{Nanjing University, \texttt{tianyiz25@nju.edu.cn} \smallskip}
+}
+
+
+\date{
+% University of Warwick$^*$ \\ Tel Aviv University\textsuperscript{\textdagger}
+}
+
+\input{fixes}
+\input{kinds}
+
+\begin{document}
+
+\maketitle
+
+\pagenumbering{gobble}
+
+
+\begin{abstract}
+Vizing’s theorem states that any $n$-vertex $m$-edge graph of maximum degree $\Delta$ can be edge colored using at most $\Delta + 1$ different colors.
+Vizing's original proof is easily translated into a deterministic $O(mn)$ time algorithm.
+This deterministic time bound was subsequently improved to $\tilde O(m\sqrt{n})$ time, independently by [Arjomandi, 1982] and by [Gabow et al., 1985].\footnote{We use the $\tilde O$ notation to hide $\polylog(n)$ factors.}
+
+\smallskip
+
+A series of recent papers improved the time bound of $\tilde O(m\sqrt{n})$ using randomization, culminating in the randomized near-linear time $(\Delta+1)$-coloring algorithm by 
+[Assadi, Behnezhad, Bhattacharya, Costa, Solomon, and Zhang, 2025]. At the heart of all of these recent improvements, there is some form of a sublinear time algorithm. Unfortunately, sublinear time algorithms as a whole almost always require randomization. This raises a natural question: can the deterministic time complexity of the problem be reduced below the $\tilde O(m\sqrt{n})$ barrier?
+
+
+\smallskip
+
+In this paper, we answer this question in the affirmative. We present a deterministic almost-linear time $(\Delta+1)$-coloring algorithm, namely, an algorithm running in $m \cdot 2^{O(\sqrt{\log \Delta})} \cdot \log n = m^{1+o(1)}$ time. Our main technical contribution is to entirely forego sublinear time algorithms. We do so by presenting a new deterministic color-type sparsification approach that runs in almost-linear (instead of sublinear) time, but can be used to color a much larger set of edges.
+\end{abstract}
+
+\clearpage
+
+\input{about}
+
+
+
+\clearpage
+
+% \setlength{\cftbeforesecskip}{7pt}
+
+\setcounter{tocdepth}{3}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+
+\clearpage
+\setcounter{page}{1}
+
+
+% \newpage
+\input{intro}
+
+\input{overview}
+
+\input{prelim}
+
+\input{mainalg}
+
+\input{amplify}
+
+\input{colorsmall}
+
+\input{extend}
+
+\input{ds}
+
+
+
+\section*{Acknowledgements} 
+Sepehr Assadi is supported in part by a Sloan Research Fellowship, an NSERC Discovery Grant (RGPIN-2024-04290), and a Faculty of Math Research Chair grant from University of Waterloo.
+Soheil Behnezhad is funded by an NSF CAREER award CCF-2442812 and a Google Faculty Research Award. Mart\'in Costa is supported by a Google PhD Fellowship. Shay Solomon is funded by the European Union (ERC, DynOpt, 101043159). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Council. Neither the European Union nor the granting authority can be held responsible for them. Shay Solomon is also funded by a grant from the United States-Israel Binational Science Foundation (BSF), Jerusalem, Israel, and the United States National Science Foundation (NSF). Work of Tianyi Zhang was done while at ETH Z\"urich when supported by funding from the starting grant ``A New Paradigm for Flow and Cut Algorithms'' (no. TMSGI2\_218022) of the Swiss National Science Foundation.
+
+\bibliography{bibliography.bib}
+\bibliographystyle{alpha}
+
+
+
+
+\end{document}

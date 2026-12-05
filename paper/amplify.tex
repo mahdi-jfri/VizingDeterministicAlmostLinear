@@ -1,0 +1,308 @@
+\section{The Algorithm $\Amplify$ (Proof of \Cref{lem:key})}\label{sec:proof key}
+
+In this section, we describe and analyze the subroutine $\Amplify$, proving \Cref{lem:key}, which we restate below.
+
+\sparsifytypes*
+
+\iffalse
+\begin{lemma}[\Cref{lem:key} Restated]\label{lem:key2}
+
+
+\fi
+
+\subsection{Preliminaries for $\Amplify$}
+
+We begin by giving some preliminaries and defining notations and subroutines that we use to describe the algorithm $\Amplify$.
+
+\medskip
+\noindent \textbf{The Subsets of Colors $C_1,\dots,C_{2\eta}$:}
+Let $G$ be a graph, $\chi : E(G) \longrightarrow C \cup \{\bot\}$ be a partial $\mu$-coloring of $G$, $\U$ a separable collection with types in $C \times C$, and $\eta$ an integer such that $10 \leq \eta \leq \mu/10$.
+% Given the input $(G, \chi, U, \eta)$, the algorithm $\Extend$ does the following:
+By relabeling the colors, we can assume that $C = [\mu]$. 
+% and that for each $c, c' \in [\mu]$ such that $c \leq c'$, we have that $|\chi^{-1}(c)| \geq |\chi^{-1}(c')|$. 
+Let $r := \lfloor \mu/ 2\eta \rfloor$, $C_i := [(i - 1)r + 1, ir]$ for each $i \in [2\eta]$, and $\C_k := C_{2k-1} \cup C_{2k}$ for each $k \in [\eta]$. Note that $|{\C_k}| = 2r \leq \mu/\eta$ for each $k \in [\eta]$. For each $i \in [2\eta]$ and $j \in [r]$, we denote the $j^{th}$ color in $C_i$ by $C_i(j) := (i-1)r + j$.
+We can see that the subsets of colors $C_1, \dots, C_{2\eta} \subseteq [\mu]$ partition the set of colors $[2\eta r] \subseteq [\mu]$.
+
+
+Our algorithm will modify $\chi$ by only changing the colors of edges $e \in E$ with $\chi(e) \in [q]$, where $q := 2\eta r$. 
+Thus, our algorithm will only have the ability to change the types of u-fans $\f \in \U$ with $\tau(\f) \in [q] \times [q]$.\footnote{Recall that $[q] \times [q]$ denotes the set of \emph{unordered} subsets $\{\{c, c'\} \mid c, c' \in [q] \}$. }
+To ensure that sufficiently many u-fans have types in $[q] \times [q]$, we perform a simple preprocessing step that involves relabeling the colors; we describe this in the proof of \Cref{lem:ignore last colors}.
+After this preprocessing step, our algorithm constructs the subsets of colors $C_1,\dots,C_{2\eta}$ and removes all u-fans $\f$ from $\U$ that do \emph{not} have a type $\tau(\f) \in [q] \times [q]$. Thus, from this point onward, \emph{we assume that all u-fans in $\U$ have types in $\tau(\f) \in [q] \times [q]$}.
+We later show that this operation only removes at most $2\lambda/5$ u-fans from $\U$.
+
+
+
+
+\medskip
+\noindent \textbf{Uniform and Aligned U-Fans:} Let $\f$ be a u-fan in $\U$. We say that the u-fan $\f$ is \textbf{uniform} if $\tau(\f) \subseteq C_i$ (i.e.~$\tau(\f) \in C_i \times C_i$) for some $i \in [2\eta]$, and we say that $\f$ is \textbf{aligned} if $\tau(\f)$ intersects both $C_{2k-1}$ and $C_{2k}$ (i.e.~$\tau(\f)\in C_{2k-1}\times C_{2k}$) for some $k \in [\eta]$. We refer to u-fans that are uniform or aligned as \textbf{social}. 
+We let 
+% $\bar \U \subseteq \U$ denote the subset of uniform u-edges and 
+$\hat \U \subseteq \U$ denote the subset of social u-fans.
+Note that for any social fan $\f \in \hat \U$, we have that $\tau(\f) \in \bigcup_{i=1}^\eta (\C_i \times \C_i)$. Thus, our objective is to ensure that a constant fraction of the u-fans in $\U$ are social, i.e.~that $|\hat \U| = \Omega(\lambda)$.
+
+\medskip
+\noindent \textbf{Modifying the Types of U-Fans:} The algorithm $\Amplify$ works by repeatedly modifying the types of u-fans to increase the number of social u-fans.
+Suppose that the algorithm wants to modify the type of a u-fan $\f \notin \hat \U$ with $\tau(\f) \in C_{i} \times C_{i'}$ (by changing the colors of some edges) so that $\tau(\f) \in \C_k \times \C_k$ for some $k \in [\eta]$ after the modification. The algorithm does this by flipping some specific alternating paths, that we refer to as the \textbf{$k$-relevant} alternating paths of $\f$, which changes the type of $\f$ so that it is aligned. 
+Suppose that $\f = (u,v,w,c_{\f}(u),c_{\f}(v),c_{\f}(w))$ where $c_{\f}(u) = C_{i}(j)$ and $c_{\f}(v) = c_{\f}(w) = C_{i'}(j')$ for $i,i' \in [2\eta]$ and $j, j' \in [r]$. Note that, since $\f$ is not social (and hence not uniform) we have that $i \neq i'$. \fix{Let $i_{\min} := \min(i, i')$ and $i_{\max} := \max(i, i')$, so the target blocks depend only on the unordered pair $\{i, i'\}$. Set $(\ell_{\min}, \ell_{\max}) := (2k, 2k - 1)$ if $i_{\min} = 2k$ or $i_{\max} = 2k - 1$, and $(\ell_{\min}, \ell_{\max}) := (2k - 1, 2k)$ otherwise. Then assign $(\ell, \ell') := (\ell_{\min}, \ell_{\max})$ if $i < i'$, and $(\ell, \ell') := (\ell_{\max}, \ell_{\min})$ if $i > i'$.}\fixnote{fix:alg2-orient}{Because $\U_{i,i'}$ uses unordered color pairs $C_i \times C_{i'}$, it contains u-fans of both orientations (center in $C_i$ and leaves in $C_{i'}$, or vice versa). Choosing target blocks by vertex role breaks \Cref{cl:disjoint paths}: for $k = 1$, $i = 3$, $i' = 5$, colors $a = C_1(1)$, $b = C_2(1)$, $c = C_3(1)$, $d = C_5(1)$, and u-fans $\f = (u, v, w, c, d, d)$ and $\f' = (u', v', w', d, c, c)$ in $\U_{3,5} \setminus \hat\U$, the original \Cref{alg:modify} emits the $\{a, c\}$-path $P_u$ from $u$ and the $\{b, c\}$-path $P_{v'}$ from $v'$. With edges $(u, x)$ of color $a$, $(v', x)$ of color $b$, and $(x, y)$ of color $c$ (and no $a$- or $b$-edge at $y$), $P_u$ and $P_{v'}$ share $(x, y)$ yet differ, and flipping both gives $(u, x)$ and $(v', x)$ the same color $c$. Ordering the pair as $(i_{\min}, i_{\max})$ assigns one fixed target block to $C_{i_{\min}}$ and the other to $C_{i_{\max}}$ regardless of orientation, restoring \Cref{cl:disjoint paths}.} In the case that $\{2k-1,2k\} \cap \{i,i'\} = \emptyset$ \fix{and $i < i'$}, the $k$-relevant alternating paths of $\f$ are 
+\begin{enumerate}
+    \item The $\{C_{2k-1}(j), C_{i}(j)\}$-alternating path $P_u$ starting at $u$.
+    \item The $\{C_{2k}(j'), C_{i'}(j')\}$-alternating paths $P_v$ and $P_w$ starting at $v$ and $w$ respectively.
+\end{enumerate}
+We let $\mathcal P_{k}(\f)$ denote the set of alternating-paths $\{P_u, P_v, P_w\}$ \fix{(omitting $P_u$ when $\ell = i$, and omitting $P_v, P_w$ when $\ell' = i'$)}.\footnote{If $P_v = P_w$, the set $\mathcal P_{k}(\f)$ only contains one copy of this path, i.e.~it is not a multiset.} \del{If $i = 2k$ or $i' = 2k - 1$, we consider the $\{C_{2k}(j), C_{i}(j)\}$-alternating path starting at $u$ and the $\{C_{2k - 1}(j'), C_{i'}(j')\}$-alternating paths starting at $v$ and $w$ instead.} Flipping the alternating paths in $\mathcal P_{k}(\f)$ by calling $\Flip(P)$ for each $P \in \mathcal P_{k}(\f)$ turns the type of the u-fan $\f$ into $\{C_{\delm{2k - 1}\fix{\ell}}(j),C_{\delm{2k}\fix{\ell'}}(j')\} \in C_{2k-1} \times C_{2k} \subseteq \C_k \times \C_k$. We note  that flipping these paths might also change the types of at most $3$ other u-fans in the collection $\U$, \emph{potentially damaging these u-fans}.
+% In particular, the algorithm only flips alternating paths of the form $\{\}$
+\Cref{alg:modify} provides the pseudocode for the algorithm $\Compute$ that computes the set of $k$-relevant alternating paths of $\f$.
+
+
+\begin{algorithm}[H]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \SetKwRepeat{Do}{do}{while}
+    \SetKwBlock{Loop}{repeat}{EndLoop}
+    Let $\f = (u,v,w,c_{\f}(u),c_{\f}(v),c_{\f}(w))$\;
+    Let $c_{\f}(u) = C_{i}(j)$ and $c_{\f}(v) = c_{\f}(w) = C_{i'}(j')$, where $i,i' \in [2\eta]$ and $j, j' \in [r]$\;
+    \fix{Let $i_{\min} \leftarrow \min(i, i')$ and $i_{\max} \leftarrow \max(i, i')$}\;
+    Let $\delm{\ell}\fix{\ell_{\min}} \leftarrow 2k - 1$ and $\delm{\ell'}\fix{\ell_{\max}} \leftarrow 2k$\;
+    \If{$\delm{i}\fix{i_{\min}} = 2k$ or $\delm{i'}\fix{i_{\max}} = 2k-1$}{
+        Let $\delm{\ell}\fix{\ell_{\min}} \leftarrow 2k$ and $\delm{\ell'}\fix{\ell_{\max}} \leftarrow 2k - 1$\;
+    }
+    \fix{\eIf{$i < i'$}{Let $\ell \leftarrow \ell_{\min}$ and $\ell' \leftarrow \ell_{\max}$\;}{Let $\ell \leftarrow \ell_{\max}$ and $\ell' \leftarrow \ell_{\min}$\;}}
+    \fix{Set $\mathcal P \leftarrow \emptyset$}\;
+    \fix{\If{$\ell \neq i$}{Let $P_u$ be the $\{C_{\ell}(j), C_{i}(j)\}$-alternating path starting at $u$; add $P_u$ to $\mathcal P$\;}}
+    \fix{\If{$\ell' \neq i'$}{Let $P_v$ and $P_w$ be the $\{C_{\ell'}(j'), C_{i'}(j')\}$-alternating paths starting at $v$ and $w$; add $P_v, P_w$ to $\mathcal P$\;}}
+    \del{Let $P_u$ be the $\{C_{\ell}(j), C_{i}(j)\}$-alternating path starting at $u$}\;
+    \del{Let $P_v$ and $P_w$ be the $\{C_{\ell'}(j'), C_{i'}(j')\}$-alternating path starting at $v$ and $w$ respectively}\;
+    \Return $\delm{\{P_u, P_v, P_w\}}\fix{\mathcal P}$\fixmark{fix:alg2-same-block}
+    % Flip the alternating paths $P_u$ and $P_v$\;
+    % $\e \leftarrow (u,v,C_{\ell}(j), C_{\ell'}(j'))$\;
+    % $\U \leftarrow \U - \e + (u,v,\alpha', \beta')$\;
+    % Remove any damaged u-edges from $\U$\;
+    \caption{$\Compute(\f, k)$}
+    \label{alg:modify}
+\end{algorithm}
+\fixnotetext{When $i \in \{2k-1, 2k\}$ we have $\ell = i$ (and similarly $\ell' = i'$ when $i' \in \{2k-1, 2k\}$). The pair $\{C_{\ell}(j), C_{i}(j)\}$ then has only one color, so no alternating path is defined and calling $\Flip$ on it would leave $c_{\f}(u)$ without a second color. Since $c_{\f}(u)$ is already in $\C_k$, omitting $P_u$ when $\ell = i$ (and omitting $P_v, P_w$ when $\ell' = i'$) handles this case and still turns $\tau(\f)$ into $\{C_{\ell}(j), C_{\ell'}(j')\} \in C_{2k-1} \times C_{2k}$.}
+
+% \medskip
+
+For $i,i' \in [2\eta]$, let $\U_{i,i'} := \{\f \in \U \mid \tau(\f) \in C_i \times C_{i'}\} \subseteq \U$ denote the subset of u-fans with types in $C_i \times C_{i'}$. 
+A key observation is that the $k$-relevant alternating paths corresponding to the u-fans in $\U_{i,i'} \setminus \hat \U$ are either edge-disjoint or the same. We summarize this property in the following claim.
+
+\begin{claim}\label{cl:disjoint paths}
+    For any u-fans $\f, \f' \in \U_{i,i'} \setminus \hat \U$, $P \in \mathcal P_k(\f)$ and $P' \in \mathcal P_k(\f')$, the alternating paths $P$ and $P'$ are either edge-disjoint or the same.\fixnote{fix:claim51}{This claim is false for the original \Cref{alg:modify}; see note~\ref{fix:alg2-orient}. Under the corrected \Cref{alg:modify}, every path in $\mathcal P_k(\f)$ or $\mathcal P_k(\f')$ has color pair $\{C_{\ell_{\min}}(j), C_{i_{\min}}(j)\}$ (if $\ell_{\min} \neq i_{\min}$) or $\{C_{\ell_{\max}}(j'), C_{i_{\max}}(j')\}$ (if $\ell_{\max} \neq i_{\max}$). Because $i_{\min} \neq i_{\max}$, $\ell_{\min} \neq \ell_{\max}$, $\ell_{\min} \neq i_{\max}$, and $\ell_{\max} \neq i_{\min}$, any two such color pairs are equal or disjoint, so any two paths are either identical or edge-disjoint.}
+\end{claim}
+
+For any subset $\mathcal V \subseteq \U_{i,i'}\setminus \hat \U$, let $\mathcal P_k(\mathcal V)$ denote the set $\bigcup_{\f \in \mathcal V} \mathcal P_k(\f)$ of all $k$-relevant alternating paths of the u-fans $\f \in \mathcal V$. It follows from \Cref{cl:disjoint paths} that all of the alternating paths in $\mathcal P_k(\mathcal V)$ are edge-disjoint.
+Thus, we can flip them all \textbf{\emph{simultaneously}}
+to modify the types of the u-fans in $\mathcal V$ so that they are all contained in $C_{2k - 1} \times C_{2k} \subseteq \C_k \times \C_k$, making them social.\footnote{When we say that we can flip these paths \emph{simultaneously}, we mean that we can flip them in any arbitrary order and still have the same effect on the coloring.} See \Cref{disjoint} for an illustration.
+
+\begin{figure}
+	\centering
+	\input{figs/disjoint}
+	\caption{In this picture we have two different u-fans $\f_1 = (u_1, v_1, w_1, \cdot\,, {\color{red}C_i(j_1)}, {\color{red}C_i(j_1)})$ and $\f_2 = (u_2, v_2, w_2, \cdot \,, {\color{cyan}C_{i}(j_2)}, {\color{cyan}C_{i}(j_2)})$. When $j_1\neq j_2$, we have $\{{\color{red}C_i(j_1)}, {\color{orange}C_{2k}(j_1)}\}\cap \{{\color{cyan}C_{i}(j_2)}, {\color{Emerald}C_{2k}(j_2)}\} = \emptyset$. Then two $k$-relevant alternating paths from $v_1, v_2$ of type-$\{{\color{red}C_i(j_1)}, {\color{orange}C_{2k}(j_1)}\}$ and type-$\{{\color{cyan}C_{i}(j_2)}, {\color{Emerald}C_{2k}(j_2)}\}$ are edge-disjoint.}
+	\label{disjoint}
+\end{figure}
+
+
+We refer to a subset of u-fans $\mathcal V \subseteq \U$ such that $\mathcal V \subseteq \U_{i,i'}$ for some $i,i' \in [2\eta]$ as a \textbf{batch}.
+The subroutine $\ModifyB$ modifies the types of a batch of u-fans $\mathcal V \subseteq \U \setminus \hat \U$, which we describe below in \Cref{alg:modifyB}.
+
+% \medskip
+
+\begin{algorithm}[H]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \SetKwRepeat{Do}{do}{while}
+    \SetKwBlock{Loop}{repeat}{EndLoop}
+    % \SetKwInput{m}
+    \SetKwInOut{Input}{input}
+    \Input{A batch $\mathcal V \subseteq \U_{i,i'}\setminus \hat \U$, for some $i,i' \in [2\eta]$}
+    % Supp $\mathcal V \subseteq \U_{i,i'}\setminus \hat \U$, where $i,i' \in [2\eta]$\;
+    Let $\mathcal P \leftarrow \mathcal P_k(\mathcal V)$ be the set of $k$-relevant alternating paths of the u-fans in $\mathcal V$\;  
+    \For{$P \in \mathcal P$}{
+        Call $\Flip(P)$\;
+    }
+    \caption{$\ModifyB(\mathcal V, k)$}
+    \label{alg:modifyB}
+\end{algorithm}
+
+
+
+\medskip
+\noindent \textbf{Good U-Fans:} 
+Whenever we modify the types of some subset of u-fans to make these u-fans social, we want to make sure that we are increasing the total number of social u-fans. Since applying $\ModifyB(\mathcal V, k)$ to some batch $\mathcal V \subseteq \U_{i,i'} \setminus \hat \U$ can change the types of up to $3 |\mathcal V|$ u-fans that are not contained in $\mathcal V$---potentially damaging them---calling $\ModifyB(\mathcal V, k)$ for an arbitrary batch $\mathcal V \subseteq \U_{i,i'}\setminus \hat \U$ might be counterproductive.
+
+To this end, we refer to a u-fan $\f \in \U$ as being \textbf{$k$-good} if it is not social and making a call to $\ModifyB(\{\f\}, k)$ does not change the type of any u-fan already in $\hat \U$.
+We say that a u-fan is \textbf{$k$-bad} if it is not $k$-good, and denote the set of $k$-bad u-fans by $\mathcal B_k \subseteq \U$.
+We can observe that calling $\ModifyB(\{\f\}, k)$ for a $k$-good u-fan increases the size of the set $\hat \U$ by at least $1$. 
+
+
+
+\subsection{The Algorithm $\Amplify$}
+
+The algorithm $\Amplify$ works in \textbf{iterations}. During each iteration, the algorithm finds a large batch $\mathcal V$ of good u-fans, modifies their types to make them social by making a call to $\ModifyB$, and then removes the damaged u-fans from $\U$.
+Once the number of social u-fans is at least $\lambda / 100$, the algorithm terminates. 
+
+The pseudocode in \Cref{alg:amplify} gives a formal description of the algorithm.
+We note that, throughout the run of \Cref{alg:amplify}, the separable collection $\U$ is updated during the calls to $\ModifyB$ (where we change the missing colors assigned to u-fans) in \Cref{line:up sep 1} and when we remove damaged u-fans from $\U$ in \Cref{line:bye damaged}.
+Whenever we refer to $\U$ or any subset of $\U$ (such as $\hat \U$, $\U_{i,i'}$ and $\mathcal B_k$) in \Cref{alg:amplify}, these are defined with respect to the \emph{current state} of the separable collection $\U$. In \Cref{sec:amp imp}, we show how to compute these subsets efficiently.
+
+
+\begin{algorithm}[H]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \SetKwRepeat{Do}{do}{while}
+    \SetKwBlock{Loop}{repeat}{EndLoop}
+    Set $\U \leftarrow \{\f \in \U \mid \tau(\f) \in [q] \times [q]\}$\label{line:remove types}\;
+    \While{$|\hat \U| < \lambda / 100$}{
+        Let $k^\star \leftarrow \arg \min_{k \in [\eta]} |{\U_{2k-1,2k}} \cup {\U_{2k-1,2k-1}}\cup {\U_{2k,2k}}|$\;
+        Let $i^\star ,i'^\star \leftarrow \arg \max_{1 \leq i < i' \leq 2\eta} |{\U_{i,i'}} \setminus \mathcal B_{k^\star}|$\;
+        Let $\mathcal V \leftarrow {\U_{i^\star,i'^\star}} \setminus\mathcal B_{k^\star}$\;
+        Call $\ModifyB(\mathcal V,k^\star)$\label{line:up sep 1}\; 
+        % Call $\ModifyB(\mathcal V, i^\star,i'^\star,k^\star)$\; 
+        Remove any damaged u-fans from $\U$\label{line:bye damaged}\;
+    }
+    Set $\U \leftarrow \hat \U$\label{line:end}\;
+    % \Return{$\hat \U$}
+    \caption{$\Amplify(\U)$}
+    \label{alg:amplify}
+\end{algorithm}
+
+% \medskip
+
+In \Cref{sec:amp anal}, we analyze the algorithm $\Amplify$ and show that, after making a call to $\Amplify(\U)$, the coloring $\chi$ and separable collection $\U$ satisfy the properties described in \Cref{lem:key}. In \Cref{sec:amp imp}, we show how to implement the algorithm $\Amplify$ to run in time $O(m \eta^4 \log \mu)$.
+
+
+\subsection{Analysis of $\Amplify$}\label{sec:amp anal}
+
+% The following lemmas summarize the behavior of the algorithm $\Amplify$.
+
+We begin by showing that at least half of the u-fans in $\U$ initially have types in $[q] \times [q]$.
+
+\begin{claim}\label{lem:ignore last colors}
+    By relabeling the colors (i.e.~setting $\chi = \chi \circ \pi$ for a permutation $\pi : [\mu] \longrightarrow [\mu]$), we have that at least $3\lambda/5$ of the u-fans in $\U$ have types in $[q] \times [q]$.
+\end{claim}
+
+\begin{proof}
+    Given some u-fan $\f \in \U$ and $c \in [\mu]$, let $X_c^{\f}$ denote the indicator for the event that $c \in \tau(\f)$, i.e.~that the type of $\f$ contains the color $c$. Furthermore, let $X_c = \sum_{\f \in \U} X_c^{\f}$. Since the type of each (non-damaged) u-fan contains exactly $2$ colors, we can see that $\sum_{c = 1}^\mu X_c \leq 2 |{\U}| = 2\lambda$.
+    By \emph{relabeling the colors}, we can assume w.l.o.g. that $X_1 \geq \dots \geq X_\mu$.
+    It follows from this assumption that 
+    $$\sum_{c = 1}^q X_c \geq \frac{q}{\mu} \cdot \sum_{c = 1}^\mu X_c.$$ Thus, we get that
+    $$ \sum_{c = q + 1}^\mu X_c \leq \left(1 - \frac{q}{\mu} \right) \cdot \sum_{c = 1}^\mu X_c \leq 2 \left(1 - \frac{q}{\mu} \right) \cdot \lambda \leq \frac{2}{5} \cdot \lambda. $$
+    Recalling that $\mu \ge 10\eta$, the last inequality follows from $q = 2\eta \lfloor \mu/2\eta \rfloor \geq 2\eta (\mu/2\eta - 1) \geq \mu - 2\eta \geq (4/5) \mu$. In other words,
+     at most $2\lambda/5$ of the u-fans in $\U$ have types not in $[q] \times [q]$.
+\end{proof}
+
+The following lemma describes how the sizes of the sets $\U$ and $\hat \U$ change during each iteration of the algorithm.
+
+\begin{lemma}\label{lem:augment good:2}
+    Consider some iteration of \Cref{alg:amplify} where we call $\ModifyB(\mathcal V, k^\star)$ for a batch of u-fans $\mathcal V$. During this iteration, the size of $\hat \U$ increases by \fix{at least }$|\mathcal V|$ and the size of $\U$ decreases by at most $3 |\mathcal V|$.\fixnote{fix:lem53}{Flipping a path in $\mathcal P_{k^\star}(\mathcal V)$ can also turn a non-social u-fan outside $\mathcal V$ into a social one, so $|\hat\U|$ can grow by more than $|\mathcal V|$. For instance, with $k^\star = 1$, $\mathcal V = \{\f\}$ for a $1$-good u-fan $\f = (u, v, w, C_3(1), C_5(1), C_5(1))$, and a non-social u-fan $\g = (u', v', w', C_3(1), C_2(1), C_2(1))$, suppose the $\{C_1(1), C_3(1)\}$-alternating path from $u$ has odd length and ends at $u'$ while the paths from $v$ and $w$ meet no other u-fan. Flipping this path sets $c_{\g}(u') \leftarrow C_1(1)$, making $\g$ social with type $\{C_1(1), C_2(1)\}$ so $|\hat\U|$ grows by $2 > |\mathcal V|$. The lower bound ``at least $|\mathcal V|$'' holds and suffices for \Cref{claim:U>=1/2} and Corollary~5.7.}
+\end{lemma}
+
+\begin{proof}
+    Since none of the u-fans in $\mathcal V$ are $k$-bad, we know that calling $\ModifyB(\{\f\}, k)$ for any $\f \in \mathcal V$ will not remove any u-fans from $\hat \U$ and will add the u-fan $\f$ to $\hat \U$ after changing its type. Thus, calling $\ModifyB(\mathcal V, k)$, which flips all of the $k$-relevant alternating paths corresponding to the u-fans in $\mathcal V$, adds each u-fan in $\mathcal V$ to $\hat \U$ without removing any u-fans from $\hat \U$. However, flipping the $k$-relevant alternating paths corresponding to a u-fan can damage up to $3$ u-fans in $\U$. Thus, calling $\ModifyB(\mathcal V, k)$ can damage up to $3|\mathcal V|$ u-fans in $\U$, which are removed from $\U$ during \Cref{line:bye damaged}. Thus, $|\hat \U|$ increases by \fix{at least }$|\mathcal V|$ and $|{\U}|$ decreases by at most $3|\mathcal V|$.
+\end{proof}
+
+We can now prove the following claim, which lower bounds the size of $\U$ throughout the run of the algorithm.
+
+\begin{claim}\label{claim:U>=1/2}
+    At the start of each iteration of \Cref{alg:amplify}, we have that $|{\U}| \geq \lambda/2$.
+\end{claim}
+
+\begin{proof}
+    It follows from \Cref{lem:ignore last colors} that \Cref{line:remove types} of \Cref{alg:amplify} only removes at most $2\lambda/5$ u-fans from $\U$. Thus, at the start of the first iteration, we have that that $|{\U}| \geq 3\lambda/5$. It follows from \Cref{lem:augment good:2} that, if $|\hat \U|$ increases by $\Phi$ during some iteration, then $|{\U}|$ decreases by at most $3 \Phi$ during the same iteration. Thus, at the start of each iteration, we have that $|{\U}| \geq 3\lambda/5 - 3 |\hat \U|$. Since the algorithm terminates once $|\hat \U| \geq \lambda/100$, it follows that $|{\U}| \geq 3\lambda/5 - 3\lambda/100 \geq \lambda/2$.
+\end{proof}
+
+
+The following lemma lower bounds the size of the batch of good edges $\mathcal V$ that we construct during each iteration and is the main technical component in the analysis of this algorithm.
+
+\begin{lemma}\label{lem:find good}
+    During each iteration of \Cref{alg:amplify}, we construct a batch $\mathcal V \subseteq \U_{i,i'}$ of $k$-good u-fans with size $|\mathcal V| \geq \lambda/(\delm{4}\fix{8}\eta^2)$, for some $i,i' \in [2\eta]$ s.t.~$i < i'$ and $k \in [\eta]$.\fixnote{fix:lem55}{In the proof below, the subsets $\U_{i,i'}$ are indexed over $1 \leq i < i' \leq \eta$ instead of $1 \leq i < i' \leq 2\eta$, and the averaging step divides by $\eta^2$. Over all $2\eta$ color blocks, there are $\binom{2\eta}{2} = \eta(2\eta - 1) \leq 2\eta^2$ pairs $1 \leq i < i' \leq 2\eta$ (and after excluding the $\eta$ aligned pairs $(2k-1, 2k) \subseteq \hat\U \subseteq \mathcal B_{k^\star}$, there remain $2\eta(\eta - 1)$ pairs). Dividing by $2\eta^2$ gives $|\mathcal V| \geq \lambda/(8\eta^2)$ instead of $\lambda/(4\eta^2)$.}
+    % The algorithm $\Amplify$ runs for at most $O(\eta^2)$ iterations.
+\end{lemma}
+
+\begin{proof}
+    Consider the state of the algorithm at the start of some iteration. We now show that the set $\mathcal U_{i^\star, i'^\star} \setminus \mathcal B_{k^\star}$ constructed during the iteration has size at least $\lambda/(\delm{4}\fix{8}\eta^2)$. 
+    
+    We can observe that the subsets $\{\U_{i,i'}\}_{1 \leq i < i' \leq \delm{\eta}\fix{2\eta}} \cup \{\U_{i,i}\}_{i \in [\delm{\eta}\fix{2\eta}]}$ partition the set $\U$. Since, for any $i \in [2\eta]$, $\U_{i,i} \subseteq \hat \U \subseteq \mathcal B_{k^\star}$, it follows that
+    \begin{equation}\label{eq:union}
+        \U \setminus \mathcal B_{k^\star} = \bigcup_{1 \leq i < i' \leq \delm{\eta}\fix{2\eta}} (\mathcal U_{i,i'} \setminus \mathcal B_{k^\star}).
+    \end{equation}
+    By a simple averaging argument \fix{(since there are $\binom{2\eta}{2} = \eta(2\eta - 1) \leq 2\eta^2$ pairs $1 \leq i < i' \leq 2\eta$)} and \Cref{eq:union}, we get that
+    \begin{equation}\label{eq:union2}
+        |\mathcal U_{i^\star, i'^\star} \setminus \mathcal B_{k^\star}| \geq \frac{1}{\fix{2}\eta^2} \cdot \sum_{1 \leq i < i' \leq \delm{\eta}\fix{2\eta}} |\mathcal U_{i,i'} \setminus \mathcal B_{k^\star}| = \frac{1}{\fix{2}\eta^2} \cdot |\mathcal U \setminus \mathcal B_{k^\star}|.
+    \end{equation}
+    % Thus, we have that $ \U = \left( \bigcup_{1 \leq i < i' \leq \eta} \mathcal U_{i,i'} \right) \cup \left( \bigcup_{1 \leq i \leq \eta} \mathcal U_{i} \right) $.
+    Now, for each $k \in [\eta]$, let $\hat \U_k := {\U_{2k-1,2k}} \cup {\U_{2k-1,2k-1}}\cup {\U_{2k,2k}}$. Then we have that $\hat \U = \bigcup_{k = 1}^\eta \hat \U_k$. Since the sets $\{\hat \U_k\}_{k \in [\eta]}$ are all disjoint, it follows that $\sum_{k=1}^\eta |\hat \U_k| = |\hat \U| < \lambda/100$ and thus $|\hat \U_{k^\star}| \leq \lambda/(100 \eta)$ by a simple averaging argument.
+    We now prove the following claim, which upper bounds the number of $k$-bad u-fans in terms of $|\hat \U|$ and $|\hat \U_k|$.
+
+    \begin{claim}\label{claim:bad count}
+        For each $k \in [\eta]$, we have that $|\mathcal B_k| \leq 7 \cdot |\hat \U| + 6\eta \cdot |\hat \U_{k}|$.
+    \end{claim}
+
+    \begin{proof}[Proof of claim]
+        We first note that, for each non-social $k$-bad u-fan $\f \in \mathcal B_{k}$, there is some social u-fan $\f' \in \hat \U$ that is \emph{responsible} for the u-fan $\f$ being $k$-bad, meaning that calling $\ModifyB(\{\f\} ,k)$ changes the type of $\f'$. Thus, to upper bound the size of $\mathcal B_{k}$, it suffices to upper bound the number of non-social u-fans for which the social u-fans are responsible.
+
+        To this end, let $\f' \in \hat \U$. If $\f' \in \hat \U \setminus \hat \U_k$, then $\f'$ is responsible for at most $6$ $k$-bad non-social u-fans. To see why, note that there are at most $2$ $k$-relevant alternating paths
+        ending at each vertex of $\f'$ (at most one with a color in $C_{2k-1}$ and one with a color in $C_{2k}$) such that flipping these paths would remove $\f'$ from $\hat \U$, and for each of these alternating paths there is at most one non-social u-fan $\f$ such that calling $\ModifyB(\{\f\}, k)$ flips this path. 
+        More specifically, given a vertex $x \in \f'$ such that $c_{\f'}(x) = C_{\ell}(j)$, for some $\ell \notin \{2k-1,2k\}$, the type of any such $k$-relevant alternating path ending at $x$ is $\{C_{\ell}(j), C_i(j)\}$, for some $i \in \{2k-1, 2k\} \}$.
+        See \Cref{socialize-damage1} for an illustration.
+        
+        \begin{figure}
+        	\centering
+        	\input{figs/socialize-damage1}
+        	\caption{In this example, $\f' = (u', v', w', {\color{red}\alpha}, {\color{orange}\beta}, {\color{orange}\beta})\in \hat{\U}_{k'}$, where $k'\neq k$ and ${\color{red}\alpha} = C_{2k'-1}(j_1), {\color{orange}\beta} = C_{2k'}(j_2)$. Then, for any $i\in \{2k-1, 2k\}$,  $u'$ could be the endpoint of a $k$-relevant path of type $\{{\color{red}\alpha} = C_{2k'-1}(j_1), C_i(j_1)\}$, and $v', w'$ could be endpoints of $k$-relevant paths of types $\{{\color{orange}\beta} = C_{2k'}(j_2), C_{i}(j_2)\}$. Thus, the total number of $k$-bad u-fans with respect to $\f'$ is at most $6$.}\label{socialize-damage1}
+        \end{figure}
+        
+        
+        On the other hand, if $\f' \in {\hat \U}_k$, then $\f'$ is responsible for at most $6\eta$ 
+        $k$-bad u-fans. To see why, note that there are at most $2\eta - 2$ $k$-relevant alternating paths 
+        ending at each vertex of $\f'$ (for each $i \in [2\eta] \setminus \{2k-1, 2k\}$, there is at most one such alternating path with a color in $C_i$) such that flipping these paths would remove $\f'$ from $\hat \U$, and for each of these alternating paths there is at most one non-social u-fan $\f$ such that calling $\ModifyB(\{\f\}, k)$ flips this path.
+        More specifically, given a vertex $x \in \f'$ such that $c_{\f'}(x) = C_{\ell}(j)$, for some $\ell \in \{2k-1,2k\}$, the type of any such $k$-relevant alternating path ending at $x$ is $\{C_{\ell}(j), C_i(j)\}$, for some $i \in [2\eta] \setminus \{2k-1, 2k\} \}$.
+        See \Cref{socialize-damage2} for an illustration.
+        
+        \begin{figure}
+        	\centering
+        	\input{figs/socialize-damage2}
+        	\caption{In this example, $\f' = (u', v', w', {\color{red}\alpha}, {\color{orange}\beta}, {\color{orange}\beta})\in \hat{\U}_k$, where ${\color{red}\alpha} = C_{2k-1}(j_1), {\color{orange}\beta} = C_{2k}(j_2)$. Then, for any $i\in [2\eta]\setminus \{2k-1, 2k\}$,  $u'$ could be the endpoint of a $k$-relevant path of type $\{{\color{red}\alpha}= C_{2k-1}(j_1), C_i(j_1)\}$, and $v', w'$ could be endpoints of $k$-relevant paths of types $\{{\color{orange}\beta} = C_{2k}(j_2), C_{i}(j_2)\}$. Thus, the total number of $k$-bad u-fans with respect to $\f'$ is at most $6\eta-6$.}\label{socialize-damage2}
+        \end{figure}
+        
+        Thus, accounting for the social u-fans, the total number of $k$-bad u-fans is at most 
+        $$6 \cdot |\hat \U \setminus \hat {\mathcal U}_k| + 6\eta \cdot |\hat {\mathcal U}_k| + |\hat \U | \leq 7 \cdot |{\hat \U}| + 6\eta \cdot |\hat{ \mathcal U}_k|.\qedhere $$ 
+    \end{proof}
+
+    It follows from \Cref{claim:bad count} that $|\mathcal B_{k^\star}| \leq 7 \cdot \lambda/100 + 6\eta \cdot \lambda/(100\eta) \leq \lambda/4$. Since, by \Cref{claim:U>=1/2}, the size of $\mathcal U$ is at least $\lambda/2$, it follows from \Cref{eq:union2} and the upper bound on $|\mathcal B_{k^\star}|$ that
+    $$ |\mathcal U_{i^\star, i'^\star} \setminus \mathcal B_{k^\star}| \geq \frac{1}{\fix{2}\eta^2} \cdot |\mathcal U \setminus \mathcal B_{k^\star}| \geq \frac{1}{\fix{2}\eta^2} \cdot( |\mathcal U| - |\mathcal B_{k^\star}|) \geq \frac{1}{\fix{2}\eta^2} \cdot \left( \frac{\lambda}{2} - \frac{\lambda}{4} \right) \geq \frac{\lambda}{\delm{4}\fix{8}\eta^2}.\qedhere  $$
+\end{proof}
+
+
+Combining \Cref{lem:find good,lem:augment good:2}, we get the following corollary, which upper bounds the number of iterations performed by the algorithm.
+
+\begin{corollary}
+    During each iteration of \Cref{alg:amplify}, the size of $\hat \U$ increases by at least $\lambda/(\delm{4}\fix{8}\eta^2)$.\fixnote{fix:cor57}{This inherits the factor $\lambda/(8\eta^2)$ from the corrected \Cref{lem:find good} (see note~\ref{fix:lem55}). The number of iterations to reach $|\hat\U| \geq \lambda/100$ is at most $\lfloor 8\eta^2/100 \rfloor + 1 = O(\eta^2)$, so \Cref{lem:key} is unchanged.}
+\end{corollary}
+
+Thus, after $O(\eta^2)$ many iterations, we have that $|\hat \U| \geq \lambda/100$, so the algorithm sets $\U \leftarrow \hat \U$ and terminates. Since $\hat \U$ is a subset of a separable collection, it must be a separable collection itself. Furthermore, it follows from the definition of $\hat \U$ that the type of every u-fan in $\hat \U$ is contained in the subset of types $\bigcup_{k=1}^\eta \C_k \times \C_k$.
+
+
+\subsection{Implementation of $\Amplify$}\label{sec:amp imp}
+
+In this section, we show how to implement each iteration of \Cref{alg:amplify} in $O(m \eta^2 \log \mu)$ time. By the analysis in \Cref{sec:amp anal}, the algorithm runs for $O(\eta^2)$ iterations. Hence, that would imply that the running time of  $\Amplify$ is $O(m \eta^4 \log \mu)$. 
+
+We first note that our algorithm maintains the separable collection $\U$ explicitly.
+Thus, we can construct the separable collections $\{\hat \U_k\}_{k \in [\eta]}$ by initializing an empty separable collection (using our data structures) for each $\hat \U_k$ and then scanning through each of the u-fans in $\U$, adding them to the appropriate collection in $\{\hat \U_k\}_{k \in [\eta]}$ whenever they are contained in one. This can be done in $\eta \cdot O(m \log \mu)$ time. Given these separable collections, we can easily find $k^\star = \arg \min_{k \in [\eta]} |{\hat \U_{k}}|$. Similarly, given the set of $k^\star$-bad u-fans $\mathcal B_{k^\star}$, we can construct the separable collections $\{{\U_{i,i'}} \setminus \mathcal B_{k^\star}\}_{1 \leq i < i' \leq \delm{\eta}\fix{2\eta}}$ in $O(m \eta^2 \log \mu)$ time and then find the values $i^\star ,i'^\star = \arg \max_{1 \leq i < i' \leq \delm{\eta}\fix{2\eta}} |{\U_{i,i'}} \setminus \mathcal B_{k^\star}|$.\fixnote{fix:sec54-pairs}{As in \Cref{lem:find good} (see note~\ref{fix:lem55}), the indices $i, i'$ range over $1 \leq i < i' \leq 2\eta$ (matching \Cref{alg:amplify}), which has $\binom{2\eta}{2} < 2\eta^2$ pairs and preserves the $O(m \eta^2 \log \mu)$ time bound.}
+
+We now show to compute the set of $k$-bad u-fans $\mathcal B_{k}$ for any $k \in [\eta]$ and implement the subroutine $\ModifyB(\mathcal V, k)$ in $O(m \eta \log \mu)$ time.
+
+\medskip
+\noindent \textbf{Finding $k$-Bad U-Fans:}
+Following the proof of \Cref{claim:bad count}, which upper bounds the number of $k$-bad u-fans, we note that finding all of the non-social $k$-bad u-fans can be done by simply traversing the $k$-relevant alternating paths starting at the vertices of the social u-fans. Specifically, for each social u-fan $\f' \in \hat \U$ and each vertex $x \in \f'$, one can traverse the $k$-relevant alternating paths with the color $c_{\f'}(x)$ starting at $x$. If $c_{\f'}(x) \in \mathcal C_k$, there are $2\eta - 2$ such paths. Otherwise, there are only $2$. 
+For each of these paths $P$, we can traverse the path in time $O(|P| \log \mu)$ using our data structures and find its other endpoint $y$. We can then check in $O(\log \mu)$ time using our data structures if there is a non-social u-fan $\f$ with a vertex at $y$ such that calling $\ModifyB(\{\f\},k)$ flips this path.
+If so, we add this u-fan $\f$ to the set of $k$-bad u-fans. After doing this for each social u-fan, we have found all of the non-social $k$-bad u-fans in $\mathcal B_{k}$.
+
+
+
+For each $i \in [2 \eta] \setminus \{2k, 2k - 1\}$ and $\ell \in \{2k, 2k - 1\}$, the total length of all $\{C_i(j), C_{\ell}(j)\}$-alternating paths, for all $j\in [r]$, is upper bounded by $m$, since all of these paths are edge disjoint. Thus, summing over all $i \in [2 \eta] \setminus \{2k, 2k - 1\}$ and $\ell \in \{2k, 2k - 1\}$, it follows that the total length of all $k$-relevant alternating paths is $O(m\eta)$.  
+Since we traverse each $k$-relevant alternating path at most twice during this process, this entire process can be implemented in $O(m \eta \log \mu)$ time using our data structures.
+
+\medskip
+\noindent \textbf{Implementing $\ModifyB(\mathcal V, k)$:} We construct the set of $k$-relevant alternating paths $\mathcal P$ by scanning through each u-fan $\f \in \mathcal V$ and computing the $k$-relevant alternating paths corresponding to $\f$. By a similar argument as above, we conclude that the total time taken to compute and flip each of these paths is $O(\log \mu)$ times the total lengths of these paths, which is $O(m \eta)$. Thus, this can be done in $O(m \eta \log \mu)$ time.
+

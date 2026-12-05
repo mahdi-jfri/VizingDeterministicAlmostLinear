@@ -1,0 +1,43 @@
+\begin{tikzpicture}[thick,scale=0.7]
+	\draw (-7, 0) node(0)[circle, draw, color = red, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = $u'$] {};
+	\draw (-5, 0) node(1)[circle, draw, color=orange, fill=black!50,
+	inner sep=0pt, minimum width=6pt, label = $v'$] {};
+	% \draw (5, -3) node(2)[circle, draw, color=orange, fill=black!50, inner sep=0pt, minimum width=10pt, label = -90:{$w'$}] {};	
+	
+	\draw (-7, -2) node[label={${\color{red}\alpha'}\in C_{2k'-1}$}] {};
+	\draw (-5, 0.7) node[label={${\color{Orange}\beta'}\in C_{2k'}$}] {};
+	
+	\draw (-3, 0) node(23)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-1, 0) node(24)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (1, 0) node(25)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (3, 0) node(26)[circle, draw, fill=black!50, 
+	inner sep=0pt, minimum width=6pt] {};	
+		
+	\draw [line width = 0.5mm, color=teal] (1) to node[below] {$\phi_{(2k')\to i}(\beta')$} (23);
+	\draw [line width = 0.5mm, color=orange] (23) to node[above] {$\beta'$} (24);
+	\draw [line width = 0.5mm, color=teal] (24) to node[below] {$\phi_{(2k')\to i}(\beta')$} (25);
+	\draw [line width = 0.5mm, color=orange] (25) to node[above] {$\beta'$} (26);
+	\draw [line width = 0.5mm, color=teal] (26) to (5, 0);
+		
+	\draw (-9, 0) node(73)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-11, 0) node(74)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-13, 0) node(75)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-15, 0) node(76)[circle, draw, fill=black!50, 
+	inner sep=0pt, minimum width=6pt] {};
+		
+	\draw [line width = 0.5mm, color=NavyBlue] (0) to node[below] {$\phi_{(2k'-1)\to i}(\alpha')$} (73);
+	\draw [line width = 0.5mm, color=red] (73) to node[above] {$\alpha'$} (74);
+	\draw [line width = 0.5mm, color=NavyBlue] (74) to node[below] {$\phi_{(2k'-1)\to i}(\alpha')$} (75);
+	\draw [line width = 0.5mm, color=red] (75) to node[above] {$\alpha'$} (76);
+    \draw [line width = 0.5mm, color=NavyBlue] (76) to (-17, 0);
+	
+	\draw [line width = 0.5mm, dashed] (0) to (1);
+		
+\end{tikzpicture}

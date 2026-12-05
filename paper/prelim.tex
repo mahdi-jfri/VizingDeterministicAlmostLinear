@@ -1,0 +1,156 @@
+\section{Preliminaries}\label{sec:prelim}
+
+In this section, we give the preliminaries and define the notation used throughout the paper. The notation and preliminaries of our paper are very similar to \cite{ABBC2025}.
+
+\subsection{Basic Notation}\label{sec:prelim:notation}
+
+Let $G = (V, E)$ be graph on $n$ vertices with $m$ edges and maximum degree $\Delta$ and let $\chi : E \longrightarrow C \cup \{ \bot\}$ be a partial $|C|$-coloring of $G$ with colors $C$. We refer to edges $e \in E$ with $\chi(e) = \bot$ as \emph{uncolored}. Given a vertex $u \in V$, we denote the set of colors that are not assigned to any edge incident on $u$ by $\miss_\chi(u)$. We sometimes refer to $\miss_\chi(u)$ as the \emph{palette} of $u$. We say that the colors in $\miss_\chi(u)$ are \emph{missing} (or \emph{available}) at $u$. 
+
+Given a path $P = e_1,\dots,e_k$ in $G$, we say that $P$ is an \emph{$\{\alpha, \beta\}$-alternating path} if $\chi(e_i)= \alpha$ whenever $i$ is odd and $\chi(e_i) = \beta$ whenever $i$ is even (or vice versa). We say that the alternating path $P$ is \emph{maximal} if one of the colors $\alpha$ or $\beta$ is missing at each of the endpoints of $P$. We refer to the process of changing the color of each edge $e_i \in P$ with color $\alpha$ (resp.~$\beta$) to $\beta$ (resp.~$\alpha$) as \emph{flipping} the path $P$. We denote by  $|P|$ the length (i.e., the number of edges) of the alternating path $P$. We define the \emph{length $i$ prefix} of the path $P$ to be the path $P_{\leq i} := e_1,\dots,e_i$.
+
+Consider a set $U \subseteq E$ of edges that are uncolored under $\chi$, i.e., $\chi(e) = \bot$ for all $e \in U$. We use the phrase {\em ``extending $\chi$ to $U$''} to mean the following: Modify $\chi$ so as to ensure that $\chi(e)\neq \bot$ for all $e \in U$, without creating any new uncolored edges. When the set $U$ consists of a single edge $e$ (i.e., when $U = \{e\}$), we use the phrase {\em ``extending $\chi$ to the edge $e$''} instead of {\em ``extending $\chi$ to $U$''}. 
+
+
+Our algorithms will always work by modifying a partial coloring $\chi$; unless explicitly specified otherwise, every new concept we define (such as u-fans and separable collections in \Cref{sec:u-fans def}) will be defined with respect to this particular partial coloring $\chi$.
+
+
+\subsection{U-Fans and Separable Collections}\label{sec:u-fans def}
+
+We begin by defining the notion of \emph{u-fans} that was used by \cite{gabow1985algorithms}.\footnote{The term `u-fan' was originally introduced by \cite{gabow1985algorithms} as an abbreviation for `uncolored fan'.}
+
+\begin{definition}[u-fan, \cite{gabow1985algorithms}]\label{def:u-fan}
+    A \emph{u-fan} is a tuple $\f = (u, v, w, c_{\f}(u), c_{\f}(v), c_{\f}(w))$ where $u$, $v$ and $w$ are distinct vertices and $c_{\f}(u)$, $c_{\f}(v)$ and $c_{\f}(w)$ are colors such that:
+    \begin{enumerate}
+        \item $(u,v)$ and $(u,w)$ are uncolored edges.
+        \item $c_{\f}(u) \in \miss_\chi(u)$, $c_{\f}(v) \in \miss_\chi(v)$ and $c_{\f}(w) \in \miss_\chi(w)$.
+        \item $c_{\f}(u) \neq c_{\f}(v)$ and $c_{\f}(v) = c_{\f}(w)$.\label{item:diff cols}
+    \end{enumerate}
+\end{definition}
+\noindent
+We say that $u$ is the \emph{center} of $\f$ and that $v$ and $w$ are the \emph{leaves} of $\f$.
+% We also define the \emph{type} of $\f$ as $\tau(\f) := \{c_{\f}(u), c_{\f}(v), c_{\f}(w)\}$. 
+Given a vertex $x \in \f$, we say that $c_{\f}(x)$ is the available color that $\f$ `assigns' to $x$. 
+% We also define the \emph{type} of $\f$ as $\tau(\f) := \{c_{\f}(x)\}_{x \in \f}$. Note that $|\tau(\f)| = 2$.
+We define a \textbf{damaged u-fan} in the same way as a u-fan, except that we do not require Condition~\ref{item:diff cols} in \Cref{def:u-fan}. 
+% For a damaged u-fan $\f$, we might have $|\tau(\f)| = 1$ or $|\tau(\f)| = 3$.
+
+\medskip
+\noindent \textbf{Color Types:} Given a set of colors $C$, we define a \textbf{type} as an unordered pair of colors in $C$. Given $A, B \subseteq C$, we abuse notation slightly and let $A \times B$ denote the set of types with one color in $A$ and one color in $B$, i.e.~the set $\{ \{\alpha, \beta\} \mid \alpha \in A, \beta \in B \}$.
+
+Given a u-fan $\f$, we define \emph{the type of $\f$} as $\tau(\f) := \{c_{\f}(x)\}_{x \in \f}$. Note that $|\tau(\f)| = 2$, so $\tau(\f)$ satisfies the definition of a type. For a damaged u-fan $\f$, we define $\tau(\f)$ in the same way, but it is not necessarily a type since we might have $|\tau(\f)| = 1$ or $|\tau(\f)| = 3$. For notational convenience, we still refer to $\tau(\f)$ as the type of $\f$ even if $\f$ is a damaged u-fan.
+
+
+\medskip
+\noindent \textbf{Activating U-Fans:}
+Let $\f$ be a u-fan with center $u$, leaves $v$ and $w$, and type $\tau(\f) = \{\alpha,\beta\}$ such that $c_{\f}(u) = \alpha$ and $c_{\f}(v) = c_{\f}(w) = \beta$. The \emph{key property} of u-fans is that at most one of the $\{\alpha, \beta\}$-alternating paths starting at $v$ or $w$ ends at $u$. Suppose that the $\{\alpha, \beta\}$-alternating path starting at $v$ does not end at $u$. Then, after flipping this $\{\alpha, \beta\}$-alternating path, both vertices $u$ and $v$ are missing color $\alpha$. Thus, we can extend the coloring $\chi$ by assigning $\chi(u, v)\leftarrow \alpha$.
+We refer to this as \emph{activating} the u-fan $\f$.
+
+
+
+\medskip
+\noindent \textbf{Collections of U-Fans:} Following the approach of \cite{ABBC2025},
+% While working with both u-fans and u-edges simultaneously, we sometimes refer to some $\g$ that is either a u-fan or a u-edge as a \emph{u-component}. 
+throughout this paper, we often consider collections of u-fans $\U$. We only use the term `collection' in this context, so we abbreviate `collection of u-fans' by just `collection'.
+We will be particularly interested in collections satisfying the following useful property, which we refer to as \emph{separability}.
+
+\begin{definition}[Separable Collection, \cite{ABBC2025}]
+    Let $\chi$ be a partial $\mu$-coloring of $G$ with colors $C$ and $\mathcal U$ be a collection of u-fans.
+    We say that the collection $\mathcal U$ is \emph{separable} if the following holds:
+    \begin{enumerate}
+        \item All u-fans in $\mathcal U$ are edge-disjoint.
+        \item For each $x \in V$, the colors in the multi-set
+        $C_{\mathcal U}(x) := \{ c_{\f}(x) \mid \f \in \mathcal U, \, x \in \f\}$ are distinct.
+    \end{enumerate}
+\end{definition}
+As discussed in \cite{ABBC2025}, the second property of this definition is rather important since we need to ensure that different u-fans are not interfering with each other when they share common vertices. See \Cref{fig:separable} for an illustration.
+
+\begin{figure}
+    \centering
+    \input{figs/separable}
+    \caption{This picture shows two u-fans $(u_1, x_1, x, \cdot \,, {\color{magenta}\beta_1}, {\color{magenta}\beta_1})$ and $(u_2, x_2, x, \cdot \,, {\color{cyan}\beta_2}, {\color{cyan}\beta_2})$ sharing a common vertex $x$. The separability condition requires that $\beta_1\neq \beta_2$; for instance, $\beta_1$ and $\beta_2$ could be magenta and cyan as shown here.} 
+    \label{fig:separable}
+\end{figure}
+
+
+
+\subsection{Constructing Separable Collections}
+
+To construct separable collections of u-fans, we use a fast deterministic algorithm given by \cite{ABBC2025} which takes a set $U$ of $\lambda$ uncolored edges and either extends the coloring to a constant fraction of the edges in $U$ or shifts these uncolored edges around the graph in order to construct a separable collection of $\Omega(\lambda)$ u-fans. More specifically, we use the following lemma of \cite{ABBC2025} as a black box.
+
+\begin{lemma}[\cite{ABBC2025}, Lemma 6.2]\label{lem:build u-fans}
+    Given a graph $G$, a partial $(\Delta + 1)$-coloring $\chi$ of $G$ and a set of $\lambda$ uncolored edges $U$, there is a deterministic algorithm that does one of the following in $O((m + \Delta \lambda)\log \Delta)$ time:
+    \begin{enumerate}
+        \item  \del{Extends the coloring to}\fix{Modifies $\chi$ so that the number of uncolored edges decreases by} $\Omega(\lambda)$\del{ uncolored edges}.\fixnote{fix:lem33-extend}{In \Cref{sec:prelim:notation}, ``extending $\chi$'' forbids creating new uncolored edges. The algorithm of \cite[Lemma~6.2]{ABBC2025} shifts Vizing fans, which can uncolor previously colored edges while coloring others, so it does not strictly extend $\chi$ in that sense. What its proof establishes is that the total number of uncolored edges never grows and, in Outcome~1, drops by at least $\lambda/18 = \Omega(\lambda)$. This count guarantee is all that \Cref{cor:extend} uses.}
+        \item  Modifies $\chi$ \fix{(without increasing the number of uncolored edges) }to obtain a separable collection of $\Omega(\lambda)$ u-fans $\mathcal U$.
+    \end{enumerate}
+\end{lemma}
+
+We remark that the algorithm described by \Cref{lem:build u-fans} crucially uses Vizing fans and chains. The rest of our algorithm does not use Vizing fans and chains. 
+
+
+\subsection{Alternating Paths in Separable Collections}
+
+The main way that our algorithms modify the coloring $\chi$ of a graph is by flipping alternating paths. However, our algorithms will also often explicitly maintain a separable collection of u-fans $\U$ while modifying the coloring $\chi$, and we want to ensure that $\U$ remains separable at all times. Thus, whenever we flip an alternating path, we need to appropriately modify the missing colors assigned to (and hence also the types of) some u-fans.
+We do this by using the following simple subroutine $\Flip$ to flip alternating paths.
+
+\medskip
+\noindent \textbf{The Algorithm $\Flip$:} As input, the subroutine $\Flip$ is given a graph $G$, a coloring $\chi$ of $G$ with colors $C$, a separable collection $\U$, and a maximal $\{\alpha,\beta\}$-alternating path $P$. 
+The subroutine then flips the colors of the alternating path $P$ and modifies the missing colors assigned to the vertices of some u-fans in $\U$ to ensure that $\U$ remains separable.
+The pseudocode in \Cref{alg:flip} gives a formal description of how we implement the procedure.
+
+
+\begin{algorithm}[H]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \SetKwRepeat{Do}{do}{while}
+    \SetKwBlock{Loop}{repeat}{EndLoop}
+    Let $x$ and $y$ be the endpoints of $P$\;
+    Flip the colors of the $\{\alpha,\beta\}$-alternating path $P$\;
+    \For{\fix{each distinct }$z \in \{x,y\}$}{
+        \del{\textbf{if there exists} $\f \in \U$ s.t.~$c_{\f}(z) \in \{\alpha,\beta\}$ \textbf{then}}\;
+        \For{\fix{every $\f \in \U$ with $c_{\f}(z) \in \{\alpha,\beta\}$ (simultaneously)}\fixmark{fix:alg1-zero}}{
+            Let $c \in \{\alpha, \beta\} \setminus \{ c_{\f}(z) \}$\;
+            Set $c_{\f}(z) \leftarrow c$\;
+        }
+    }
+    \caption{$\Flip(P)$}
+    \label{alg:flip}
+\end{algorithm}
+\fixnotetext{When $|P| = 0$, the endpoints coincide ($x = y$) and both $\alpha$ and $\beta$ are missing at $x$, so two distinct u-fans $\f_1, \f_2 \in \U$ may satisfy $c_{\f_1}(x) = \alpha$ and $c_{\f_2}(x) = \beta$. Updating only one of them assigns both u-fans the same color at $x$ and breaks separability, while iterating over $x$ and $y$ twice would undo the swap. Swapping $\alpha$ and $\beta$ simultaneously on every u-fan with $c_{\f}(z) \in \{\alpha, \beta\}$, once per distinct endpoint $z \in \{x, y\}$, preserves separability and still modifies (and hence damages) at most $2$ u-fans.}
+
+
+\begin{lemma}[\cite{ABBC2025}, Lemma 5.4]
+    For any maximal alternating path $P$, the collection $\U$ remains separable after applying $\Flip(P)$. Furthermore, this damages at most $2$ u-fans.
+\end{lemma}
+
+
+
+\subsection{Data Structures}\label{sec:data struc overview}
+
+In \Cref{sec:data structs}, we describe the data structures that we use to implement our algorithm. Our data structures are simple and almost identical to the data structures of \cite{ABBC2025}, with the modification that we use balanced binary trees instead of hashmaps to make our data structures deterministic, incurring an extra $O(\log \mu)$ factor overhead in the running time of each operation, where $\mu$ is the number of colors in the edge coloring $\chi$.
+
+On top of the standard data structures used to maintain the $\mu$-coloring $\chi$ with colors $C$, we also use data structures that allow us to efficiently maintain a separable collection $\U$. More specifically, the data structures that we use to implement a separable collection $\U$ support the following queries.
+\begin{itemize}
+    \item $\textsc{Insert}_{\U}(\f)$:  The input to this query is a u-fan $\f$. In response, the data structure adds $\f$ to $\U$ if $\U \cup \{\f\}$ is separable and outputs $\texttt{fail}$ otherwise.
+    \item $\textsc{Delete}_{\U}(\f)$: The input to this query is a u-fan $\f$. In response, the data structure removes $\f$ from $\U$ if $\f \in \U$ and outputs $\texttt{fail}$ otherwise.
+    \item $\textsc{Find-U-Fan}_{\U}(x,c)$: The input to this query is a vertex $x \in V$ and a color $c \in C$. In response, the data structure returns the u-fan $\f \in \U$ with $c_{\f}(x) = c$ if such a u-fan exists and outputs $\texttt{fail}$ otherwise.
+    \item  $\textsc{Missing-Color}_{\U}(x)$: The input to this query is a vertex $x \in V$. In response, the data structure returns an arbitrary color from the set $\miss_\chi(x) \setminus C_{\U}(x)$ \fix{(when $\deg_G(x) + 1 \leq \mu$)}.\footnote{Note that, since $|C_{\U}(x)| < |\miss_\chi(x)|$ \fix{whenever $\deg_G(x) + 1 \leq \mu$}, such a color always exists.}
+\end{itemize}
+The following claim shows that it is always possible to answer a $\textsc{Missing-Color}$ query \fix{when $\deg_G(x) + 1 \leq \mu$}.
+
+\begin{claim}\label{claim:missing color}
+    For each $x \in V$ \fix{with $\deg_G(x) + 1 \leq \mu$}, the set $\miss_\chi(x) \setminus C_{\U}(x)$ is non-empty.\fixnote{fix:claim35}{The claim is stated for any partial $\mu$-coloring, but $|\miss_\chi(x)| = \mu - (\deg_G(x) - d)$ is at least $d + 1$ only when $\deg_G(x) + 1 \leq \mu$. In a subproblem of \Cref{sec:extend} with $\mu = 2$, a vertex $x$ with four uncolored incident edges and no colored edges that is the center of two u-fans assigning it colors $1$ and $2$ has $\deg_G(x) = 4 > \mu$ and $\miss_\chi(x) \setminus C_{\U}(x) = \emptyset$. Adding $\deg_G(x) + 1 \leq \mu$ repairs the claim. This condition holds at every vertex when $\mu = \Delta + 1$, which is the only setting in which $\textsc{Missing-Color}_{\U}$ is called (inside \Cref{lem:build u-fans}).}
+\end{claim}
+
+\begin{proof}
+    Let $d$ denote the number of uncolored edges incident on $x$.
+    Since the collection $\U$ is separable, we have that $|C_{\U}(x)| \leq d$. Since \fix{$\deg_G(x) + 1 \leq \mu$ and $x$ has $\deg_G(x) - d$ colored incident edges, }$|\miss_\chi(x)| \fix{{} = \mu - (\deg_G(x) - d)} \geq d + 1$, it follows that $|C_{\U}(x)| < |\miss_\chi(x)|$ and so $\miss_\chi(x) \setminus C_{\U}(x) \neq \emptyset$.
+\end{proof}
+
+\noindent
+Furthermore, the data structure supports the following initialization operation.
+\begin{itemize}
+    \item $\textsc{Initialize}(G, \chi)$: Given a graph $G$ and an edge coloring $\chi$ of $G$, we can initialize the data structure with an empty separable collection $\U = \emptyset$.
+\end{itemize}
+In \Cref{sec:data structs}, we show how to implement the initialization operation in $O(m \log \mu)$ time and each of these queries in $O(\log \mu)$ time with the appropriate data structures.
+\textbf{These queries provide the `interface' via which our algorithm will interact with the u-components.}

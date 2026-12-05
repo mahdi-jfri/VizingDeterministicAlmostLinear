@@ -1,0 +1,60 @@
+\begin{tikzpicture}[thick,scale=0.7]
+	\draw (7, -1.5) node(0)[circle, draw, color = red, fill=black!50,
+	inner sep=0pt, minimum width=10pt, label = $u'$] {};
+	\draw (5, 0) node(1)[circle, draw, color=orange, fill=black!50,
+	inner sep=0pt, minimum width=10pt, label = $v'$] {};
+	\draw (5, -3) node(2)[circle, draw, color=orange, fill=black!50, inner sep=0pt, minimum width=10pt, label = -90:{$w'$}] {};	
+	
+	
+	\draw (3, 0) node(23)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (1, 0) node(24)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-1, 0) node(25)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-3, 0) node(26)[circle, draw, fill=black!50, 
+	inner sep=0pt, minimum width=6pt] {};	
+		
+	\draw [line width = 0.5mm, color=teal] (1) to (23);
+	\draw [line width = 0.5mm, color=orange] (23) to node[above] {$\beta$} (24);
+	\draw [line width = 0.5mm, color=teal] (24) to (25);
+	\draw [line width = 0.5mm, color=orange] (25) to node[above] {$\beta$} (26);
+	
+		
+	\draw (3, -3) node(43)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (1, -3) node(44)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-1, -3) node(45)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (-3, -3) node(46)[circle, draw, fill=black!50, 
+	inner sep=0pt, minimum width=6pt] {};
+	
+	
+	\draw [line width = 0.5mm, color=Orchid] (2) to (43);
+	\draw [line width = 0.5mm, color=orange] (43) to node[above] {$\beta$} (44);
+	\draw [line width = 0.5mm, color=Orchid] (44) to (45);
+	\draw [line width = 0.5mm, color=orange] (45) to node[above] {$\beta$} (46);
+	
+		
+	\draw (9, -1.5) node(73)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (11, -1.5) node(74)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (13, -1.5) node(75)[circle, draw, fill=black!50,
+	inner sep=0pt, minimum width=6pt] {};
+	\draw (15, -1.5) node(76)[circle, draw, fill=black!50, 
+	inner sep=0pt, minimum width=6pt] {};
+		
+	\draw [line width = 0.5mm, color=NavyBlue] (0) to (73);
+	\draw [line width = 0.5mm, color=red] (73) to node[above] {$\alpha$} (74);
+	\draw [line width = 0.5mm, color=NavyBlue] (74) to (75);
+	\draw [line width = 0.5mm, color=red] (75) to node[above] {$\alpha$} (76);
+	
+	\draw [line width = 0.5mm, dashed] (0) to (1);
+	\draw [line width = 0.5mm, dashed] (0) to (2);
+	
+	\draw [gray!50] plot [smooth cycle] coordinates {(8, -1.5) (5, 1) (4, -1.5) (5, -4)};
+	\node at (7, -4) {u-fan $\f'\in \hat{\U}_{k'}$};
+	
+\end{tikzpicture}
