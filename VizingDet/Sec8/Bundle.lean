@@ -375,8 +375,8 @@ private theorem Sec8Placed.noOracle_of_noDict {w : ℕ} {dp : RDictProcs} {p : P
     {idx : String → ℕ} (hP : Sec8Placed dp p idx) (isPriv : ℕ → Bool)
     {nm : String} (hnm : nm ∈ sec8NoDictNames) :
     p.NoOracle (rdictOracle w dp isPriv) (idx nm) := by
-  let S : Set ℕ := {f | ∃ nm' ∈ sec8NoDictNames, f = idx nm'}
-  have hS_none : ∀ f ∈ S, (rdictOracle w dp isPriv).call f = none := by
+  let S : ℕ → Prop := fun f => ∃ nm' ∈ sec8NoDictNames, f = idx nm'
+  have hS_none : ∀ f, S f → (rdictOracle w dp isPriv).call f = none := by
     rintro f ⟨nm', hnm', rfl⟩
     exact rdictOracle_call_of_not_isHash (hP.notHash nm' (sec8NoDictNames_subset_core nm' hnm'))
   have hS_closed : ∀ g body h, S g → p.procs[g]? = some body → body.DirectCalls h → S h := by

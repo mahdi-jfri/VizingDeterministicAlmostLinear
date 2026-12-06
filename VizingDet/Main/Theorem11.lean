@@ -178,7 +178,7 @@ private theorem detEulerColorRecWith_spec (ep : EulerPartitionAlgo V E)
         (res.subproblems.filter (fun s => s.depth == depth + j)).length ≤ 2 ^ j) := by
   intro B
   induction B using Nat.strong_induction_on with
-  | h B ih =>
+  | ind B ih =>
     intro depth H hsimp hB hM
     unfold detEulerColorRecWith
     by_cases hbase : H.maxDeg ≤ 2

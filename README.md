@@ -245,7 +245,7 @@ arXiv. The corrected copy in `paper/` adds text to these files, so its line numb
 
 ## Build
 
-The build uses Lean `v4.35.0` and Mathlib `56a0058`. To download Mathlib's prebuilt files and
+The build uses Lean `v4.36.0` and Mathlib `fc4f59e`. To download Mathlib's prebuilt files and
 build, run from the repository root:
 
 ```sh
@@ -267,7 +267,7 @@ the library uses only `propext`, `Classical.choice` and `Quot.sound`.
 for `VizingDet/Comparator/Challenge.lean` and `VizingDet/Comparator/Solution.lean`. Comparator
 checks that the theorem of the solution has the statement of the challenge, that every definition
 the statement uses is the same in both, and that the proof uses only the three axioms. It also
-checks the proofs again with the independent kernel `nanoda`. Lean `v4.35.0` includes comparator as
+checks the proofs again with the independent kernel `nanoda`. Lean `v4.36.0` includes comparator as
 `lake comparator`, which needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`).
 `nanoda_bin` is in the `bin` directory of the Lean toolchain. After the build above, run:
 

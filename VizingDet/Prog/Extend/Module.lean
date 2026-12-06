@@ -320,9 +320,9 @@ private theorem ExtendPlaced.noOracle_of_noDict {w : ℕ} {dp : RDictProcs}
     (hSec8NoO : ∀ nm ∈ sec8NoDictNames, p.NoOracle (rdictOracle w dp isPriv) (idx nm))
     {nm : String} (hnm : nm ∈ extendNoDictNames) :
     p.NoOracle (rdictOracle w dp isPriv) (idx nm) := by
-  let S : Set ℕ :=
-    {f | (∃ nm' ∈ extendNoDictNames, f = idx nm') ∨ p.NoOracle (rdictOracle w dp isPriv) f}
-  have hS_none : ∀ f ∈ S, (rdictOracle w dp isPriv).call f = none := by
+  let S : ℕ → Prop :=
+    fun f => (∃ nm' ∈ extendNoDictNames, f = idx nm') ∨ p.NoOracle (rdictOracle w dp isPriv) f
+  have hS_none : ∀ f, S f → (rdictOracle w dp isPriv).call f = none := by
     rintro f (⟨nm', hnm', rfl⟩ | hno)
     · exact rdictOracle_call_of_not_isHash (hP.notHash nm' (extendNoDictNames_subset nm' hnm'))
     · exact hno f .refl

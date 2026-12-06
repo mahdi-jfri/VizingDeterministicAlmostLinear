@@ -349,7 +349,7 @@ theorem csZeroSmall_meetsPriv {w : ℕ} {p : Program} {f : ℕ} (hw : 8 < 2 ^ w)
   sep_enter ⟨rL, o0, o1⟩ with hrL
   sep_words
   rcases rL with _ | ⟨r0, _ | ⟨r1, _ | ⟨r2, _ | ⟨r3, _ | ⟨r4, _ | ⟨r5, _ | ⟨r6, _ | ⟨r7, _ | ⟨r8, _ | _⟩⟩⟩⟩⟩⟩⟩⟩⟩
-  all_goals try (simp at hrL)
+  all_goals simp at hrL
   simp only [Assn.list, mul_assoc]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step

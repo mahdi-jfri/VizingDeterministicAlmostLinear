@@ -311,8 +311,8 @@ private theorem SparsifyPlaced.noOracle_of_noDict {w : ℕ} {dp : RDictProcs} {p
     {nm : String} (hnm : nm ∈ sparsifyNoDictNames) :
     p.NoOracle (rdictOracle w dp isPriv) (idx nm) := by
   let O := rdictOracle w dp isPriv
-  let S : Set ℕ := {f | (∃ nm' ∈ sparsifyNoDictNames, f = idx nm') ∨ p.NoOracle O f}
-  have hS_none : ∀ f ∈ S, O.call f = none := by
+  let S : ℕ → Prop := fun f => (∃ nm' ∈ sparsifyNoDictNames, f = idx nm') ∨ p.NoOracle O f
+  have hS_none : ∀ f, S f → O.call f = none := by
     rintro f (⟨nm', hnm', rfl⟩ | hno)
     · exact rdictOracle_call_of_not_isHash
         (hP.notHash nm' (sparsifyNoDictNames_subset_mod nm' hnm'))
